@@ -11,69 +11,78 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/Manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body class="draft">
 
-<div class="draftbar" id="draftbar">Черновик для согласования · цены с пометкой <b>«предложение»</b> и контакты <b>«уточнить»</b> подтверждает Карине</div>
+<div class="draftbar" id="draftbar">Черновик · метки <b>«предложение»</b> / <b>«уточнить»</b> подтверждает Карине · пунктир на бейдже — предложение</div>
 
 <header class="top" id="top">
-  <a class="brand" href="#" aria-label="Чемпион мира по шашлыкам — на главную"><img src="brand/logo_header_300x120.png" width="150" height="60" alt="Чемпион мира по шашлыкам"></a>
+  <a class="brand" href="#" aria-label="Чемпион мира по шашлыкам — наверх"><img src="brand/logo_header_300x120.png" width="150" height="60" alt="Чемпион мира по шашлыкам"></a>
   <div class="top-r">
+    <button class="ico-btn" id="socBtn" aria-label="Мы в соцсетях" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-2.9-3.8L9.6 9.1a3 3 0 1 0 0 5.8l3.5 1.9A3 3 0 1 0 14 15l-3.4-1.9a3 3 0 0 0 0-2.2L14 9a3 3 0 0 0 2 2z"/></svg></button>
     <a class="ico-btn" href="tel:+79629445959" aria-label="Позвонить"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1z"/></svg></a>
     <button class="cart-btn" id="cartBtn" aria-label="Корзина"><svg viewBox="0 0 24 24"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4l.6 3H21l-2 8H7.4L4.3 2H1v2h3.3z"/></svg><span id="cartSum">0 ₽</span><i id="cartCount">0</i></button>
   </div>
 </header>
-
-<nav class="tabs" id="tabs" aria-label="Разделы">
-  <a href="#sets">Сеты</a><a href="#combos">Комбо</a><a href="#menu">Меню</a><a href="#banquet">Банкет</a><a href="#promo">Акции</a><a href="#delivery">Доставка</a><a href="#contacts">Контакты</a>
-</nav>
+<div class="soc-pop" id="socPop" hidden>
+  <b>Мы в соцсетях</b>
+  <div class="soc-links" data-soc-list></div>
+  <p><em class="chk">ссылки — заглушки, уточнить у Карине</em></p>
+</div>
 
 <main>
 <section class="hero">
   <div class="hero-in">
-    <img class="hero-logo" src="img/logo-480.webp" width="240" height="240" alt="Логотип «Чемпион мира по шашлыкам»">
-    <h1>Шашлык на углях с&nbsp;доставкой по&nbsp;Мытищам, Королёву и&nbsp;Москве</h1>
-    <p class="lead">Жарим после вашего заказа и везём в термосумке по Мытищам, ближайшим городам и Москве. Сеты на компанию, банкеты и кавказская кухня.</p>
-    <div class="hero-cta">
-      <a class="btn btn-red" href="#sets">Выбрать сет</a>
-      <a class="btn btn-ghost" href="#menu">Всё меню</a>
+    <div class="hero-top">
+      <img class="hero-logo" src="img/logo-480.webp" width="96" height="96" alt="Логотип «Чемпион мира по шашлыкам»">
+      <div>
+        <h1>Шашлык на&nbsp;углях с&nbsp;доставкой</h1>
+        <p class="lead">Мытищи, Королёв, Москва. Жарим после заказа.</p>
+        <a class="rate" href="https://yandex.ru/maps/org/16133549267/" target="_blank" rel="noopener">★ 4,3 · 269 оценок на Яндекс Картах</a>
+      </div>
     </div>
-    <div class="hero-pics"><img src="img/shashlyik__shashlyik-iz-svininyi-sheykalopatka.webp" alt="Шашлык из свиной шейки" width="200" height="200"><img src="img/shashlyik__lyulya-kebab-iz-baraninyi.webp" alt="Люля-кебаб из баранины" width="200" height="200"><img src="img/goryachie-blyuda__khinkali-5-sht.webp" alt="Хинкали" width="200" height="200"></div>
-    <ul class="facts">
-      <li><b>9:00–21:30</b><span>приём заказов <em class="chk">уточнить</em></span></li>
-      <li><b>от 500 ₽</b><span>доставка по зонам <em class="prop">предложение</em></span></li>
-      <li><b>от 3 000 ₽</b><span>бесплатно в Мытищах <em class="prop">предложение</em></span></li>
-      <li><b>−10%</b><span>самовывоз <em class="prop">предложение</em></span></li>
-    </ul>
-    <a class="addr" href="https://yandex.ru/maps/?pt=37.749706,55.922424&z=17&l=map" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>Самовывоз: Мытищи, ул.&nbsp;Белобородова, вл.&nbsp;2Б</span></a>
+    <a class="offer" href="#promo"><b>−10%</b> на первый заказ от&nbsp;1&nbsp;000&nbsp;₽</a>
+    <label class="zone-pick"><select id="zoneHero" aria-label="Куда доставить — зона доставки"></select></label>
+    <p class="zone-info" id="zoneInfo"></p>
+    <a class="btn btn-red w100" href="#hits" id="heroOrder">Заказать</a>
   </div>
 </section>
 
-<section class="sec" id="promo">
-  <div class="sec-h"><h2>Акции</h2><p>Скидки не суммируются, действует одна — самая выгодная для вас.</p></div>
-  <div class="promos" id="promoList"></div>
+
+
+
+
+<nav class="tabs" id="tabs" aria-label="Разделы меню">
+  <a href="#hits">Хиты</a><a href="#sets">Сеты</a><a href="#combos">Комбо</a><a href="#cat-meat">Шашлык</a><a href="#cat-bird">Птица</a><a href="#cat-fish">Рыба</a><a href="#cat-kitchen">Кухня</a><a href="#cat-shaurma">Шаурма</a><a href="#cat-sides">Гарниры</a><a href="#cat-drinks">Напитки и соусы</a><a href="#cat-raw">Маринад</a><a href="#banquet">Банкет</a>
+</nav>
+
+<section class="blk" id="hits">
+  <h2>Рекомендуем <small>выбор гостей</small></h2>
+  <div class="hscroll" id="hitList"></div>
 </section>
 
-<section class="sec" id="sets">
-  <div class="sec-h"><h2>Сеты на компанию</h2><p>Всё уже посчитано: мясо нескольких видов, гарниры с мангала, хлеб, соусы. Вес мяса — сырой, как во всём меню.</p></div>
-  <div class="cards" id="setList"></div>
+<div class="notice" role="note"><i aria-hidden="true">i</i><p>Приём заказов не позднее 21:30. Время приготовления и доставки с пятницы по воскресенье и в праздничные дни может быть увеличено.</p></div>
+
+<section class="promo-row" id="promo" aria-label="Акции"><div class="hscroll" id="promoList"></div></section>
+
+<section class="blk" id="sets">
+  <h2>Сеты на компанию <small>всё посчитано, дешевле, чем по отдельности</small></h2>
+  <div class="hscroll" id="setList"></div>
 </section>
 
-<section class="sec" id="combos">
-  <div class="sec-h"><h2>Комбо на одного</h2><p>Шашлык, гарнир, хлеб, соус и напиток — одной кнопкой.</p></div>
-  <div class="cards cards-sm" id="comboList"></div>
+<section class="blk" id="combos">
+  <h2>Комбо на одного <small>шашлык, гарнир, хлеб, соус и напиток</small></h2>
+  <div class="hscroll" id="comboList"></div>
 </section>
 
-<section class="sec" id="menu">
-  <div class="sec-h"><h2>Меню</h2><p>Цены и фото — с действующего меню. Шашлык и рыба: цена за сырой вес. У блюд есть короткие истории — это черновики, их ещё подтвердит Карине.</p></div>
-  <div class="cat-chips" id="catChips"></div>
+<section class="blk" id="menu">
   <div id="menuList"></div>
 </section>
 
 <section class="sec dark" id="banquet">
-  <div class="sec-h"><h2>Банкет и выездное меню</h2><p>Юбилей, свадьба, корпоратив, семейный праздник на даче. Готовим к времени, упаковываем в термобоксы, привозим или отдаём на самовывоз.</p></div>
-  <div class="bq" id="bqList"></div>
+  <div class="sec-h"><h2>Банкет и выездное меню</h2><p>Юбилей, свадьба, корпоратив. Готовим к времени, упаковываем в термобоксы.</p></div>
+  <div class="hscroll hs-dark" id="bqList"></div>
   <div class="calc" id="calc">
     <h3>Посчитать банкет</h3>
     <label class="rng"><span>Гостей: <b id="gOut">20</b></span><input type="range" id="guests" min="10" max="100" step="1" value="20"></label>
@@ -82,6 +91,7 @@
     <p class="calc-note" id="calcNote"></p>
     <button class="btn btn-red w100" id="bqSend">Отправить заявку на банкет</button>
   </div>
+  <details class="fold-d"><summary>Условия банкета</summary>
   <ul class="terms">
     <li><b>Минимум:</b> от 10 гостей <em class="prop">предложение</em></li>
     <li><b>Заказ:</b> за 24 часа, от 30 гостей — за 48 часов <em class="prop">предложение</em></li>
@@ -89,10 +99,22 @@
     <li><b>Состав</b> меняем под гостей: без свинины, детское, постное</li>
     <li><b>Посуда, мангальщик на площадке</b> — по запросу <em class="chk">уточнить</em></li>
   </ul>
+  </details>
 </section>
 
-<section class="sec" id="delivery">
-  <div class="sec-h"><h2>Доставка и оплата</h2><p>Кухня в Мытищах, ул. Белобородова, вл. 2Б. Зоны, цены и время — <em class="prop">предложение, уточнить у Карине</em>. Точную стоимость по адресу подтвердит администратор при звонке.</p></div>
+<section class="blk" id="reviews">
+  <h2>Отзывы гостей <em class="chk">с текущего сайта — подтвердить у Карине</em></h2>
+  <div class="hscroll" id="revList">
+    <div class="rev"><div class="stars">★★★★★</div><p>Всё как всегда аппетитно и вкусно. Большое спасибо. Доставили даже пораньше, чем просила.</p><small>Светлана · 24.02.2026</small></div>
+    <div class="rev"><div class="stars">★★★★★</div><p>Заказывал шею и курицу, всё очень вкусно! Мясо не сухое, спасибо.</p><small>Роман · 26.01.2025</small></div>
+    <div class="rev"><div class="stars">★★★★★</div><p>Большое спасибо! Очень вкусно и быстро.</p><small>Тамара · 10.05.2023</small></div>
+  </div>
+</section>
+
+<section class="blk" id="info">
+  <details class="fold" id="delivery"><summary>Доставка, зоны и оплата</summary>
+    <div class="fold-b">
+      <p class="fold-lead">Кухня в Мытищах, ул. Белобородова, вл. 2Б. Зоны, цены и время — <em class="prop">предложение, уточнить у Карине</em>. Точную стоимость по адресу подтвердит администратор.</p>
   <div class="zones" id="zones">
     <article class="zone">
       <h3>Мытищи</h3>
@@ -154,19 +176,11 @@
     <div class="info"><h3>Самовывоз</h3><p>Мытищи, ул. Белобородова, вл. 2Б. Скидка 10% <em class="prop">предложение</em>.</p><a class="lnk" href="https://yandex.ru/maps/?rtext=~55.922424%2C37.749706&rtt=auto" target="_blank" rel="noopener">Построить маршрут →</a></div>
     <div class="info"><h3>Оплата</h3><p>Наличными или картой курьеру, переводом по QR <em class="chk">уточнить</em>. После заказа администратор перезвонит и подтвердит время и зону.</p></div>
   </div>
-</section>
 
-<section class="sec" id="reviews">
-  <div class="sec-h"><h2>Отзывы гостей</h2><p>Здесь появятся настоящие отзывы с Яндекс Карт, когда карточка будет приведена в порядок.</p></div>
-  <div class="revs">
-    <div class="rev ph"><div class="stars">★★★★★</div><p>Место для отзыва гостя</p><small>Блок-заготовка, текст не настоящий</small></div>
-    <div class="rev ph"><div class="stars">★★★★★</div><p>Место для отзыва гостя</p><small>Блок-заготовка, текст не настоящий</small></div>
-    <div class="rev ph"><div class="stars">★★★★★</div><p>Место для отзыва гостя</p><small>Блок-заготовка, текст не настоящий</small></div>
-  </div>
-</section>
-
-<section class="sec" id="faq">
-  <div class="sec-h"><h2>Частые вопросы</h2></div>
+    </div>
+  </details>
+  <details class="fold" id="faq"><summary>Частые вопросы</summary>
+    <div class="fold-b">
   <div class="faq">
     <details><summary>Куда вы доставляете?</summary><p>По Мытищам, Королёву, Пирогову, Пушкино, Ивантеевке, Щёлково, Долгопрудному, Лобне и по Москве — в первую очередь на север и северо-восток у МКАД, и дальше внутри МКАД. Другие города и адреса за МКАД — по договорённости. Выберите зону в корзине: там сразу видны цена, минимум и время. Все цифры — предложение, их подтвердит Карине.</p></details>
     <details><summary>Сколько стоит доставка в Москву?</summary><p>До районов у северного и северо-восточного МКАД — 1 000 ₽, бесплатно от 5 000 ₽, минимум 3 000 ₽, 90–120 минут. Дальше внутри МКАД — 1 300 ₽, бесплатно от 8 000 ₽, минимум 4 000 ₽, 90–150 минут. Это предложение, точную сумму по адресу назовём при подтверждении заказа.</p></details>
@@ -178,12 +192,14 @@
     <details><summary>Можно забрать маринованное мясо и пожарить самим?</summary><p>Да, в разделе «Маринованное мясо» — сырое мясо в нашем маринаде на 0,5, 1 и 1,5 кг.</p></details>
     <details><summary>Как действуют скидки?</summary><p>Скидки не суммируются, применяется одна. Скидку именинника подтверждаем документом при получении.</p></details>
   </div>
+
+    </div>
+  </details>
 </section>
 
-<section class="sec" id="contacts">
-  <div class="sec-h"><h2>Контакты</h2></div>
+<section class="blk" id="contacts">
   <div class="contact">
-    <img class="c-logo" src="img/logo-dark-600.webp" width="120" height="120" alt="Чемпион мира по шашлыкам">
+    <img class="c-logo" src="img/logo-dark-600.webp" width="96" height="96" alt="Чемпион мира по шашлыкам">
     <div>
       <p class="c-line"><b>Кухня и самовывоз:</b> Московская обл., Мытищи, ул. Белобородова, вл. 2Б</p>
       <p class="c-line"><b>Телефоны:</b> <a href="tel:+79629445959">+7 962 944-59-59</a>, <a href="tel:+79269465086">+7 926 946-50-86</a> <em class="chk">уточнить</em></p>
@@ -193,6 +209,8 @@
         <a class="btn btn-ghost" id="waLink" href="#" target="_blank" rel="noopener">Написать в WhatsApp</a>
         <a class="btn btn-ghost" id="tgLink" href="#" target="_blank" rel="noopener">Написать в Telegram</a>
       </div>
+      <div class="soc-links" data-soc-list></div>
+      <p class="fine"><em class="chk">ссылки на VK, Telegram и MAX — заглушки</em></p>
     </div>
   </div>
 </section>
@@ -205,40 +223,47 @@
   <p class="req"><a href="#" onclick="return false">Политика конфиденциальности</a> · <a href="#" onclick="return false">Публичная оферта</a> <em class="chk">подготовить</em></p>
 </footer>
 
-<div class="bar" id="bar"><button class="btn btn-red w100" id="barBtn">Корзина · <span id="barSum">0 ₽</span></button></div>
+<div class="bar" id="bar"><div class="bar-hint" id="barHint"></div><button class="btn btn-red w100" id="barBtn"><span id="barCnt"></span>К оформлению · <span id="barSum">0 ₽</span></button></div>
 
 <div class="sheet-bg" id="sheetBg"></div>
 <aside class="sheet" id="cart" aria-label="Корзина" aria-hidden="true">
   <div class="sheet-h"><h2>Ваш заказ</h2><button class="x" data-close aria-label="Закрыть">✕</button></div>
+  <div id="thanks" class="thanks" hidden></div>
+  <p class="cart-note">Приём заказов до 21:30 · в Пт–Вс и праздники доставка может занять больше времени</p>
   <div id="cartItems"></div>
+  <div id="upsell" class="upsell" hidden></div>
   <form id="orderForm" autocomplete="on">
     <div class="seg seg2" id="modeSeg"><button type="button" data-mode="delivery" class="on">Доставка</button><button type="button" data-mode="pickup">Самовывоз −10%</button></div>
     <label class="for-delivery">Зона доставки
       <select name="zone" id="zoneSel"></select>
     </label>
-    <label>Имя<input name="name" required autocomplete="name" placeholder="Как к вам обращаться"></label>
-    <label>Телефон<input name="phone" required type="tel" autocomplete="tel" placeholder="+7"></label>
+    <div class="two"><label>Имя<input name="name" required autocomplete="name" placeholder="Имя"></label>
+    <label>Телефон<input name="phone" required type="tel" autocomplete="tel" placeholder="+7"></label></div>
     <label class="for-delivery">Адрес<input name="addr" autocomplete="street-address" placeholder="Город, улица, дом, подъезд, квартира"></label>
-    <label>Когда<input name="time" placeholder="Как можно скорее или к 19:00"></label>
-    <label>Комментарий<textarea name="comment" rows="2" placeholder="Сдача, домофон, без лука…"></textarea></label>
+    <details class="more-f"><summary>Время, комментарий, промокод</summary>
+      <label>Когда<input name="time" placeholder="Как можно скорее или к 19:00"></label>
+      <label>Комментарий<textarea name="comment" rows="2" placeholder="Сдача, домофон, без лука…"></textarea></label>
+    <div class="promo-in"><input name="code" id="codeIn" placeholder="Промокод" autocomplete="off" autocapitalize="characters" aria-label="Промокод"><button type="button" id="codeBtn">Применить</button></div>
+    <p class="fine" id="codeMsg"><em class="prop">промокод ПОДПИСКА −5% от 1 500 ₽ — предложение</em></p>
+        </details>
     <label class="cb"><input type="checkbox" name="first"> Первый заказ (−10% от 1 000 ₽)</label>
-    <div class="totals" id="totals"></div>
+<div class="totals" id="totals"></div>
     <button class="btn btn-wa w100" type="submit" data-via="wa">Отправить заказ в WhatsApp</button>
     <button class="btn btn-tg w100" type="button" id="sendTg">Отправить в Telegram</button>
     <p class="fine"><em class="chk">номера WhatsApp и Telegram для заказов — заглушки</em></p>
-    <p class="fine">Оплата при получении. Администратор перезвонит и подтвердит заказ. Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности.</p>
+    <p class="fine">Без регистрации. Оплата при получении. Администратор перезвонит и подтвердит заказ. Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности.</p>
+    <div class="cart-soc"><b>Новости и акции</b><div class="soc-links" data-soc-list></div><p class="fine"><em class="chk">ссылки — заглушки</em></p></div>
   </form>
 </aside>
 
-
 <aside class="sheet" id="story" aria-hidden="true">
-  <div class="sheet-h"><h2 id="storyTitle">История блюда</h2><button class="x" data-close-story aria-label="Закрыть">✕</button></div>
+  <div class="sheet-h"><h2 id="storyTitle">Блюдо</h2><button class="x" data-close-story aria-label="Закрыть">✕</button></div>
   <div id="storyBody"></div>
 </aside>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=8"></script>
-<script src="stories.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="stories.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
