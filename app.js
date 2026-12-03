@@ -53,13 +53,39 @@ var nb=function(t){return t.replace(/(\d) (\d)/g,'$1\u00a0$2').replace(/ ₽/g,'
 var nb=function(t){return t.replace(/(\d) (\d)/g,'$1\u00a0$2').replace(/ ₽/g,'\u00a0₽').replace(/ (кг|л)(?=[ .,]|$)/g,'\u00a0$1')};
 $('#promoList').innerHTML=PROMOS.map(function(p,i){return '<div class="promo"><div class="pct'+(i%2?' alt':'')+(p[0].length>4?' long':'')+'">'+nb(p[0])+'</div><div><h3>'+p[1]+'</h3><p>'+nb(p[2])+'</p>'+(p[3]?'<div class="em-row">'+p[3]+'</div>':'')+'</div></div>'}).join('');
 
+
+/* ===== Истории и вес ===== */
+var ST=window.STORIES||{};
+var ST_LABEL='история — черновик, подтвердить у Карине или заменить её реальной';
+function stOf(id){return ST[id]||null}
+function dispName(id,fb){var s=stOf(id);return (s&&s.alias)?s.alias:fb}
+function teaserHtml(id){
+  var s=stOf(id);if(!s)return '';
+  return '<div class="st"><p class="st-t">'+esc(s.teaser)+'</p><button type="button" class="st-more" data-story="'+id+'">Читать историю</button> <em class="prop">история — черновик</em></div>';
+}
+function parseKg(label){var m=String(label).replace(',','.').match(/([\d.]+)\s*кг/i);return m?Math.round(parseFloat(m[1])*10)/10:null}
+function kgMap(it){var m={};it.v.forEach(function(x){var k=parseKg(x[0]);if(k)m[String(k)]=x[1]});return m}
+function isKg(it){return Object.keys(kgMap(it)).length>0}
+function perKg(it){var m=kgMap(it);if(m['1'])return m['1'];var ks=Object.keys(m).map(Number);if(!ks.length)return 0;ks.sort(function(a,b){return b-a});return m[String(ks[0])]/ks[0]}
+function priceAt(it,kg){var m=kgMap(it),k=String(kg);if(m[k]!=null)return m[k];return Math.round(perKg(it)*kg/10)*10}
+function fmtKg(kg){return String(kg).replace('.',',')+' кг'}
+function kgList(){var a=[];for(var i=5;i<=100;i+=5)a.push(i/10);return a}
+function defKg(it){var m=kgMap(it);return m['0.5']!=null?0.5:(m['1']!=null?1:Number(Object.keys(m)[0]||1))}
+function weightHtml(it){
+  var cur=defKg(it);
+  var opts=kgList().map(function(k){return '<option value="'+k+'"'+(k===cur?' selected':'')+'>'+fmtKg(k)+'</option>'}).join('');
+  return '<div class="wsel"><button type="button" class="wbtn" data-wstep="-0.5" aria-label="Меньше">−</button><select class="wdd" data-w aria-label="Вес">'+opts+'</select><button type="button" class="wbtn" data-wstep="0.5" aria-label="Больше">+</button></div><div class="meta">шаг 0,5 кг · до 10 кг · цена за сырой вес</div>';
+}
+
 /* ===== Сеты и комбо ===== */
 function offerCard(s){
   var imgs=(SETIMG[s.id]||[]).map(function(k){return '<img src="'+IMG[k]+'" alt="" loading="lazy" width="320" height="320">'}).join('');
   var wk=s.id===WEEK.id, price=s.price;
   var lines=s.lines.map(function(l){return '<li><span>'+esc(l.t)+(l.q>1&&!/× /.test(l.t)&&!/ [0-9,]+ кг$/.test(l.t)?' × '+l.q:'')+'</span><span>'+rub(l.sum)+'</span></li>'}).join('');
+  var title=dispName(s.id,s.name);
   return '<article class="card"><div class="cimg"><div class="collage">'+imgs+'</div>'+(s.tag?'<span class="tag">'+esc(s.tag)+'</span>':'')+'</div>'+
-   '<div class="card-b"><div class="who">'+esc(s.who)+(s.meat?' · мяса '+String(s.meat).replace('.',',')+' кг (сырой вес)':'')+'</div><h3>'+esc(s.name)+'</h3>'+
+   '<div class="card-b"><div class="who">'+esc(s.who)+(s.meat?' · мяса '+String(s.meat).replace('.',',')+' кг (сырой вес)':'')+'</div><h3>'+esc(title)+'</h3>'+
+   (title!==s.name?'<div class="orig">В меню: '+esc(s.name)+'</div>':'')+teaserHtml(s.id)+
    '<ul class="comp'+(s.lines.length>5?' short':'')+'">'+lines+'</ul>'+(s.lines.length>5?'<button class="more" data-more>Весь состав ('+s.lines.length+')</button>':'')+
    '<div class="pr-row"><div class="pr"><div class="old">по меню '+rub(s.full)+'</div><div class="now">'+rub(price)+'</div><div class="save">выгода '+rub(s.full-price)+'</div>'+PROP+'</div>'+
    '<button class="add" data-set="'+s.id+'">В корзину</button></div></div></article>';
@@ -75,17 +101,28 @@ $('#catChips').innerHTML=cats.map(function(c){return '<a href="#cat-'+c.id+'">'+
 var SUB={meat:'Цена за сырой вес. Готовый шашлык весит примерно на треть меньше.',bird:'Цена за сырой вес.',fish:'Цена за сырой вес.',raw:'Сырое мясо в нашем маринаде — для дачи и пикника.',kombo:'Наборы с действующего меню.'};
 $('#menuList').innerHTML=cats.map(function(c){
  return '<div class="cat" id="cat-'+c.id+'"><h3>'+esc(c.t)+'</h3>'+(SUB[c.id]?'<p class="sub">'+SUB[c.id]+'</p>':'')+'<div class="grid">'+byCat[c.id].map(function(i){
-  var v=i.v.map(function(x,k){return '<button data-v="'+k+'"'+(k===0?' class="on"':'')+'>'+esc(x[0])+'</button>'}).join('');
-  return '<div class="item" data-id="'+i.id+'"><div class="ph'+(i.img?'':' none')+'">'+(i.img?'<img src="'+i.img+'" alt="'+esc(i.name)+'" loading="lazy" width="480" height="480">':'Фото будет')+'</div><div class="item-b"><h4>'+esc(i.name)+'</h4>'+(i.desc?'<div class="d">'+esc(i.desc)+'</div>':'')+(i.v.length>1?'<div class="vars">'+v+'</div>':'<div class="meta">'+esc(i.v[0][0])+'</div>')+'<div class="row"><span class="p">'+rub(i.v[0][1])+'</span><button class="plus" aria-label="Добавить">+</button></div></div></div>';
+  var kg=isKg(i), title=dispName(i.id,i.name);
+  var ctrl=kg?weightHtml(i):(i.v.length>1?'<div class="vars">'+i.v.map(function(x,k){return '<button data-v="'+k+'"'+(k===0?' class="on"':'')+'>'+esc(x[0])+'</button>'}).join('')+'</div>':'<div class="meta">'+esc(i.v[0][0])+'</div>');
+  var price=kg?priceAt(i,defKg(i)):i.v[0][1];
+  return '<div class="item'+(kg?' kg':'')+'" data-id="'+i.id+'"'+(kg?' data-kg="'+defKg(i)+'"':'')+'><div class="ph'+(i.img?'':' none')+'">'+(i.img?'<img src="'+i.img+'" alt="'+esc(title)+'" loading="lazy" width="480" height="480">':'Фото будет')+'</div><div class="item-b"><h4>'+esc(title)+'</h4>'+(title!==i.name?'<div class="orig">В меню: '+esc(i.name)+'</div>':'')+teaserHtml(i.id)+ctrl+'<div class="row"><span class="p">'+rub(price)+'</span><button class="plus" aria-label="Добавить">+</button></div></div></div>';
  }).join('')+'</div></div>';
 }).join('');
 var ITEMS={};D.items.forEach(function(i){ITEMS[i.id]=i});
+function setKg(card,kg){var it=ITEMS[card.dataset.id];kg=Math.round(kg*10)/10;if(kg<0.5)kg=0.5;if(kg>10)kg=10;card.dataset.kg=String(kg);var sel=$('[data-w]',card);if(sel)sel.value=String(kg);$('.p',card).textContent=rub(priceAt(it,kg))}
 $('#menuList').addEventListener('click',function(e){
+ if(e.target.closest('[data-story]'))return;
  var card=e.target.closest('.item');if(!card)return;var it=ITEMS[card.dataset.id];
+ var st=e.target.closest('[data-wstep]');
+ if(st){e.preventDefault();setKg(card,(+card.dataset.kg||defKg(it))+(+st.dataset.wstep));return}
  var vb=e.target.closest('[data-v]');
  if(vb){$$('[data-v]',card).forEach(function(b){b.classList.toggle('on',b===vb)});$('.p',card).textContent=rub(it.v[+vb.dataset.v][1]);return}
- if(e.target.closest('.plus')){var on=$('[data-v].on',card),k=on?+on.dataset.v:0;add({key:it.id+'|'+k,name:it.name,sub:it.v[k][0],price:it.v[k][1],img:it.img})}
+ if(e.target.closest('.plus')){
+   var name=dispName(it.id,it.name);
+   if(isKg(it)){var kg=+card.dataset.kg||defKg(it);add({key:it.id+'|kg:'+kg,name:name,sub:fmtKg(kg)+(name!==it.name?' · '+it.name:''),price:priceAt(it,kg),img:it.img})}
+   else{var on=$('[data-v].on',card),k=on?+on.dataset.v:0;add({key:it.id+'|'+k,name:name,sub:it.v[k][0]+(name!==it.name?' · '+it.name:''),price:it.v[k][1],img:it.img})}
+ }
 });
+$('#menuList').addEventListener('change',function(e){var sel=e.target.closest('[data-w]');if(!sel)return;var card=sel.closest('.item');setKg(card,+sel.value)});
 
 /* ===== Банкет ===== */
 $('#bqList').innerHTML=D.banquet.map(function(b){
@@ -107,8 +144,8 @@ var cart=[];try{cart=JSON.parse(localStorage.getItem('cms_cart')||'[]')}catch(e)
 var mode='delivery';
 function save(){try{localStorage.setItem('cms_cart',JSON.stringify(cart))}catch(e){}}
 function add(x){var f=cart.filter(function(c){return c.key===x.key})[0];if(f)f.q++;else{x.q=1;cart.push(x)}save();render();toast('Добавлено: '+x.name)}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-set]');if(!b)return;var s=D.sets.concat(D.combos).filter(function(s){return s.id===b.dataset.set})[0];
- var price=s.price;add({key:s.id,name:s.name,sub:s.who,price:price,img:IMG[(SETIMG[s.id]||[])[0]]||''});b.classList.add('in');b.textContent='Ещё один'});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-set]');if(!b)return;var s=D.sets.concat(D.combos).filter(function(s){return s.id===b.dataset.set})[0];if(!s)return;
+ var price=s.price;add({key:s.id,name:dispName(s.id,s.name),sub:s.who,price:price,img:IMG[(SETIMG[s.id]||[])[0]]||''});b.classList.add('in');b.textContent='Ещё один';if($('#story').classList.contains('show')){closeStory();$('#sheetBg').classList.remove('show')}});
 function sums(){var sub=cart.reduce(function(a,c){return a+c.price*c.q},0);var first=$('[name=first]').checked&&sub>=CONFIG.FIRST_MIN;
  var off=0,why='';if(mode==='pickup'){off=CONFIG.PICKUP_OFF;why='Самовывоз −10%'}if(first&&CONFIG.FIRST_OFF>off){off=CONFIG.FIRST_OFF;why='Первый заказ −10%'}
  var disc=Math.round(sub*off),pay=sub-disc,z=zone(),del=0,delLabel='',hint='',need=0,ask=false;
@@ -137,11 +174,30 @@ function render(){var n=cart.reduce(function(a,c){return a+c.q},0),s=sums();
 $('#cartItems').addEventListener('click',function(e){var b=e.target.closest('[data-q]');if(!b)return;var c=cart[+b.dataset.i];c.q+=+b.dataset.q;if(c.q<=0)cart.splice(+b.dataset.i,1);save();render()});
 $('#modeSeg').addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b)return;mode=b.dataset.mode;$$('#modeSeg button').forEach(function(x){x.classList.toggle('on',x===b)});$('#orderForm').classList.toggle('hide-d',mode==='pickup');render()});
 $('[name=first]').addEventListener('change',render);
-function openCart(){$('#cart').classList.add('show');$('#cart').setAttribute('aria-hidden','false');$('#sheetBg').classList.add('show');$('#bar').classList.remove('show')}
-function closeCart(){$('#cart').classList.remove('show');$('#cart').setAttribute('aria-hidden','true');$('#sheetBg').classList.remove('show');render()}
+function closeStory(){var sh=$('#story');if(!sh)return;sh.classList.remove('show');sh.setAttribute('aria-hidden','true')}
+function openCart(){closeStory();$('#cart').classList.add('show');$('#cart').setAttribute('aria-hidden','false');$('#sheetBg').classList.add('show');$('#bar').classList.remove('show')}
+function closeCart(){$('#cart').classList.remove('show');$('#cart').setAttribute('aria-hidden','true');if(!$('#story').classList.contains('show'))$('#sheetBg').classList.remove('show');render()}
+function closeAll(){closeCart();closeStory();$('#sheetBg').classList.remove('show')}
+function openStory(id){
+  var s=stOf(id);if(!s)return;var it=ITEMS[id];var pack=D.sets.concat(D.combos).filter(function(x){return x.id===id})[0];
+  var name=dispName(id,(it&&it.name)||(pack&&pack.name)||'');
+  var img=(it&&it.img)||(pack&&(IMG[(SETIMG[id]||[])[0]]||''))||'';
+  closeCart();
+  $('#storyTitle').textContent=name;
+  $('#storyBody').innerHTML=(img?'<img class="st-photo" src="'+img+'" alt="">':'')+(it&&s.alias?'<p class="st-orig">В меню: '+esc(it.name)+'</p>':'')+'<p class="st-full">'+esc(s.story)+'</p><p><em class="prop">'+ST_LABEL+'</em></p>'+(it?'<button class="btn btn-red w100" data-add-from-story="'+id+'">В корзину</button>':pack?'<button class="btn btn-red w100" data-set="'+id+'">В корзину</button>':'');
+  $('#story').classList.add('show');$('#story').setAttribute('aria-hidden','false');$('#sheetBg').classList.add('show');
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-story]');if(b){e.preventDefault();openStory(b.dataset.story);return}
+ var a=e.target.closest('[data-add-from-story]');if(!a)return;var it=ITEMS[a.dataset.addFromStory];if(!it)return;
+ var name=dispName(it.id,it.name);
+ if(isKg(it)){var kg=defKg(it);add({key:it.id+'|kg:'+kg,name:name,sub:fmtKg(kg),price:priceAt(it,kg),img:it.img})}
+ else add({key:it.id+'|0',name:name,sub:it.v[0][0],price:it.v[0][1],img:it.img});
+ closeAll();openCart();
+});
 $('#cartBtn').addEventListener('click',openCart);$('#barBtn').addEventListener('click',openCart);
-$('#sheetBg').addEventListener('click',closeCart);$('[data-close]').addEventListener('click',closeCart);
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeCart()});
+$('#sheetBg').addEventListener('click',closeAll);$('[data-close]').addEventListener('click',closeCart);
+var cs=$('[data-close-story]');if(cs)cs.addEventListener('click',function(){closeStory();$('#sheetBg').classList.remove('show')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
 function orderText(){var f=$('#orderForm'),s=sums(),L=['Заказ с сайта «Чемпион мира по шашлыкам»',''];
  cart.forEach(function(c){L.push('• '+c.name+' ('+c.sub+') × '+c.q+' = '+rub(c.price*c.q))});
  L.push('');if(s.disc)L.push(s.why+': −'+rub(s.disc));

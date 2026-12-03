@@ -187,4 +187,21 @@ form select{display:block;width:100%;margin-top:4px;font:500 16px Manrope;paddin
 @media(min-width:700px){.zones{grid-template-columns:1fr 1fr}.zone-ask{grid-column:1/-1}}
 @media(min-width:1000px){.zones{grid-template-columns:repeat(3,1fr)}}
 
+/* stories + weight */
+
+.st{margin:2px 0 6px}
+.st-t{font-size:12px;line-height:1.35;color:#6f665f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:2px}
+.st-more{font-size:12.5px;font-weight:800;color:var(--red);padding:0;background:none;border:0;display:block}
+.item .orig,.card .orig{font-size:11.5px;color:#8a817a;font-weight:600;margin:-2px 0 4px;line-height:1.3}
+.item h4{word-break:normal;overflow-wrap:anywhere}
+.wsel{display:flex;align-items:center;gap:4px;margin:4px 0 2px}
+.wbtn{width:36px;height:36px;flex:none;border-radius:10px;background:#F3EEE8;font-weight:800;font-size:20px;line-height:1}
+.wdd{flex:1;min-width:0;height:36px;font:700 13px/1 Manrope;border:1px solid #ddd3ca;border-radius:10px;background:#FBF9F7;padding:0 2px;text-align:center;color:var(--ink)}
+.item .meta{font-size:11px;line-height:1.3}
+.st-photo{width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:14px;margin-bottom:12px}
+.st-full{font-size:16px;line-height:1.55;margin:10px 0 14px}
+.st-orig{font-size:13.5px;color:#7d746d;margin-bottom:6px}
+#story .btn{margin-top:12px}
+#story em.prop,.st em.prop{white-space:normal;line-height:1.35;display:inline-block;max-width:100%;box-decoration-break:clone}
+
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
