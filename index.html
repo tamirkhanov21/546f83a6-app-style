@@ -11,11 +11,51 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/Manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
-<body class="draft">
+<body>
 
-<div class="draftbar" id="draftbar">Черновик · метки <b>«предложение»</b> / <b>«уточнить»</b> подтверждает Карине · пунктир на бейдже — предложение</div>
+<div class="revbar" id="revbar" hidden>
+  <div class="revbar-in">
+    <b>Версия для Каринэ</b>
+    <span>Здесь видно, что уже готово, а что нужно одобрить.</span>
+    <button type="button" class="btn-rev" id="revOpen">Что одобрить</button>
+    <a class="rev-guest" href="./">Как увидит гость</a>
+  </div>
+</div>
+<aside class="sheet" id="revSheet" aria-hidden="true">
+  <div class="sheet-h"><h2>Что согласовать с Каринэ</h2><button class="x" data-close-rev aria-label="Закрыть">✕</button></div>
+  <div class="rev-body">
+    <p class="rev-lead">Это служебная версия сайта. Обычный гость эти пометки не видит. На странице всё неподтверждённое отмечено значком «на одобрение».</p>
+    <h3>Уже готово</h3>
+    <ul>
+      <li>Фото блюд и цены из действующего меню (вес 0,5 / 1 / 1,5 кг — как сейчас).</li>
+      <li>Логотип — тот же зарегистрированный знак, без перерисовки.</li>
+      <li>Адрес кухни: Мытищи, ул. Белобородова, вл. 2Б.</li>
+      <li>Телефоны и почта с текущего сайта — проверьте, что они рабочие.</li>
+      <li>Оценка 4,3★ и 269 отзывов карточки «Гюх-бар» на Яндекс Картах.</li>
+      <li>Скидка −10% на первый заказ от 1 000 ₽ — как на текущем сайте.</li>
+      <li>Бейджи с текущего сайта: «Хит» у долмы, «Веган» у постной долмы, «на 4 / 6 персон» у комбо Цыпа, XL и XXL.</li>
+      <li>Заказ без регистрации, выбор веса, сеты, банкет и корзина с доставкой до оплаты.</li>
+    </ul>
+    <h3>Нужно ваше «да» или данные</h3>
+    <ol>
+      <li>Юрлицо: ООО «ГЮХ» или уже ИП? Реквизиты и адрес в Пирогово.</li>
+      <li>Тексты оферты, пользовательского соглашения, политики и согласия на ПД — сейчас заглушки.</li>
+      <li>Часы работы и текст «приём заказов не позднее 21:30».</li>
+      <li>Зоны доставки: цена, минимум и время (это предложение).</li>
+      <li>Сеты, комбо и банкет: составы и цены, посчитанные из меню.</li>
+      <li>Акции, кроме первой скидки −10%: именинникам, самовывоз −10%, сет недели, обед в будни, «Кубок чемпиона», промокод ПОДПИСКА −5%.</li>
+      <li>Истории блюд и вторые имена вроде «Хинкали Софии» — 79 черновиков.</li>
+      <li>Бейджи «Хит / Выбор дня / Новинка / Острое», которые мы расставили без данных продаж.</li>
+      <li>Рабочие номера WhatsApp и Telegram для заказов (сейчас заглушки).</li>
+      <li>Ссылки на группу VK, канал Telegram и канал MAX.</li>
+      <li>Приложения: ссылка RuStore с текущего сайта — подтвердить; App Store, Google Play и AppGallery — прислать, если они живые.</li>
+      <li>Онлайн-оплата картой и СБП — нужен доступ к банку. Пока в заказе: наличные или карта курьеру.</li>
+      <li>Можно ли показывать отзывы с текущего сайта (имена и даты).</li>
+    </ol>
+  </div>
+</aside>
 
 <header class="top" id="top">
   <a class="brand" href="#" aria-label="Чемпион мира по шашлыкам — наверх"><img src="brand/logo_header_300x120.png" width="150" height="60" alt="Чемпион мира по шашлыкам"></a>
@@ -28,7 +68,7 @@
 <div class="soc-pop" id="socPop" hidden>
   <b>Мы в соцсетях</b>
   <div class="soc-links" data-soc-list></div>
-  <p><em class="chk">ссылки — заглушки, уточнить у Карине</em></p>
+  <p><em class="chk">ссылки — заглушки, уточнить у Каринэ</em></p>
 </div>
 
 <main>
@@ -56,13 +96,25 @@
 <nav class="tabs" id="tabs" aria-label="Разделы меню">
   <a href="#hits">Хиты</a><a href="#sets">Сеты</a><a href="#combos">Комбо</a><a href="#cat-meat">Шашлык</a><a href="#cat-bird">Птица</a><a href="#cat-fish">Рыба</a><a href="#cat-kitchen">Кухня</a><a href="#cat-shaurma">Шаурма</a><a href="#cat-sides">Гарниры</a><a href="#cat-drinks">Напитки и соусы</a><a href="#cat-raw">Маринад</a><a href="#banquet">Банкет</a>
 </nav>
+<div class="find" id="find">
+  <label class="find-lab"><span class="vis">Поиск по меню</span>
+    <input type="search" id="q" placeholder="Найти блюдо, сет или шаурму" autocomplete="off" enterkeyhint="search">
+  </label>
+  <div class="find-res" id="qRes" hidden></div>
+</div>
 
 <section class="blk" id="hits">
   <h2>Рекомендуем <small>выбор гостей</small></h2>
   <div class="hscroll" id="hitList"></div>
 </section>
+<ol class="steps" aria-label="Как заказать">
+  <li><b>1</b> Выберите блюда</li>
+  <li><b>2</b> Оформите без регистрации</li>
+  <li><b>3</b> Оплатите курьеру или при самовывозе</li>
+</ol>
 
-<div class="notice" role="note"><i aria-hidden="true">i</i><p>Приём заказов не позднее 21:30. Время приготовления и доставки с пятницы по воскресенье и в праздничные дни может быть увеличено.</p></div>
+
+<div class="notice need" role="note"><i aria-hidden="true">i</i><p>Приём заказов не позднее 21:30. Время приготовления и доставки с пятницы по воскресенье и в праздничные дни может быть увеличено. <i class="need-b">на одобрение</i></p></div>
 
 <section class="promo-row" id="promo" aria-label="Акции"><div class="hscroll" id="promoList"></div></section>
 
@@ -103,7 +155,7 @@
 </section>
 
 <section class="blk" id="reviews">
-  <h2>Отзывы гостей <em class="chk">с текущего сайта — подтвердить у Карине</em></h2>
+  <h2>Отзывы гостей <em class="chk">с текущего сайта — подтвердить у Каринэ</em></h2>
   <div class="hscroll" id="revList">
     <div class="rev"><div class="stars">★★★★★</div><p>Всё как всегда аппетитно и вкусно. Большое спасибо. Доставили даже пораньше, чем просила.</p><small>Светлана · 24.02.2026</small></div>
     <div class="rev"><div class="stars">★★★★★</div><p>Заказывал шею и курицу, всё очень вкусно! Мясо не сухое, спасибо.</p><small>Роман · 26.01.2025</small></div>
@@ -114,7 +166,7 @@
 <section class="blk" id="info">
   <details class="fold" id="delivery"><summary>Доставка, зоны и оплата</summary>
     <div class="fold-b">
-      <p class="fold-lead">Кухня в Мытищах, ул. Белобородова, вл. 2Б. Зоны, цены и время — <em class="prop">предложение, уточнить у Карине</em>. Точную стоимость по адресу подтвердит администратор.</p>
+      <p class="fold-lead">Кухня в Мытищах, ул. Белобородова, вл. 2Б. Зоны, цены и время — <em class="prop">предложение, уточнить у Каринэ</em>. Точную стоимость по адресу подтвердит администратор.</p>
   <div class="zones" id="zones">
     <article class="zone">
       <h3>Мытищи</h3>
@@ -182,7 +234,7 @@
   <details class="fold" id="faq"><summary>Частые вопросы</summary>
     <div class="fold-b">
   <div class="faq">
-    <details><summary>Куда вы доставляете?</summary><p>По Мытищам, Королёву, Пирогову, Пушкино, Ивантеевке, Щёлково, Долгопрудному, Лобне и по Москве — в первую очередь на север и северо-восток у МКАД, и дальше внутри МКАД. Другие города и адреса за МКАД — по договорённости. Выберите зону в корзине: там сразу видны цена, минимум и время. Все цифры — предложение, их подтвердит Карине.</p></details>
+    <details><summary>Куда вы доставляете?</summary><p>По Мытищам, Королёву, Пирогову, Пушкино, Ивантеевке, Щёлково, Долгопрудному, Лобне и по Москве — в первую очередь на север и северо-восток у МКАД, и дальше внутри МКАД. Другие города и адреса за МКАД — по договорённости. Выберите зону в корзине: там сразу видны цена, минимум и время. Все цифры — предложение, их подтвердит Каринэ.</p></details>
     <details><summary>Сколько стоит доставка в Москву?</summary><p>До районов у северного и северо-восточного МКАД — 1 000 ₽, бесплатно от 5 000 ₽, минимум 3 000 ₽, 90–120 минут. Дальше внутри МКАД — 1 300 ₽, бесплатно от 8 000 ₽, минимум 4 000 ₽, 90–150 минут. Это предложение, точную сумму по адресу назовём при подтверждении заказа.</p></details>
     <details><summary>Почему вес указан в сыром виде?</summary><p>Мы продаём мясо по весу до жарки: так честнее и понятнее, сколько вы заказали. На мангале мясо теряет влагу, поэтому готовый шашлык весит примерно на треть меньше.</p></details>
     <details><summary>Сколько мяса брать на человека?</summary><p>Обычно 300–400 г сырого мяса на взрослого, если на столе есть гарниры и салаты. Для долгого застолья или голодной компании — до 500 г. Сеты уже рассчитаны с этим запасом.</p></details>
@@ -202,7 +254,7 @@
     <img class="c-logo" src="img/logo-dark-600.webp" width="96" height="96" alt="Чемпион мира по шашлыкам">
     <div>
       <p class="c-line"><b>Кухня и самовывоз:</b> Московская обл., Мытищи, ул. Белобородова, вл. 2Б</p>
-      <p class="c-line"><b>Телефоны:</b> <a href="tel:+79629445959">+7 962 944-59-59</a>, <a href="tel:+79269465086">+7 926 946-50-86</a> <em class="chk">уточнить</em></p>
+      <p class="c-line"><b>Телефоны:</b> <a href="tel:+79629445959">+7 (962) 944-59-59</a>, <a href="tel:+79269465086">+7 (926) 946-50-86</a> <em class="chk">уточнить</em></p>
       <p class="c-line"><b>Почта:</b> <a href="mailto:chempionshashlik@yandex.ru">chempionshashlik@yandex.ru</a> <em class="chk">уточнить</em></p>
       <div class="c-btns">
         <a class="btn btn-red" href="https://yandex.ru/maps/?pt=37.749706,55.922424&z=17&l=map" target="_blank" rel="noopener">Открыть на Яндекс Картах</a>
@@ -216,11 +268,54 @@
 </section>
 </main>
 
-<footer class="foot">
-  <img src="img/logo-dark-600.webp" width="96" height="96" alt="">
-  <p>© Чемпион мира по шашлыкам</p>
-  <p class="req">ООО «ГЮХ», ИНН 5029293775, ОГРН 1255000056860 <em class="chk">уточнить реквизиты</em></p>
-  <p class="req"><a href="#" onclick="return false">Политика конфиденциальности</a> · <a href="#" onclick="return false">Публичная оферта</a> <em class="chk">подготовить</em></p>
+<footer class="foot" id="footer">
+  <div class="foot-in">
+    <div class="foot-brand">
+      <img src="img/logo-dark-600.webp" width="72" height="72" alt="Чемпион мира по шашлыкам">
+      <nav class="foot-nav" aria-label="В подвале">
+        <a href="#promo">Акции</a>
+        <a href="#delivery">Условия доставки</a>
+        <a href="#payInfo">Способы оплаты</a>
+        <a href="#contacts">Напишите нам</a>
+        <a href="#faq">Частые вопросы</a>
+      </nav>
+    </div>
+    <div class="foot-contacts">
+      <a class="f-line" href="tel:+79629445959"><span>Телефон</span>+7 (962) 944-59-59</a>
+      <a class="f-line" href="tel:+79269465086"><span>Телефон</span>+7 (926) 946-50-86</a>
+      <a class="f-line" href="mailto:chempionshashlik@yandex.ru"><span>Email</span>chempionshashlik@yandex.ru</a>
+    </div>
+    <p class="req foot-legal need">ООО «ГЮХ» ИНН / КПП 5029293775 / 502901001, ОГРН 1255000056860<br>141033, Московская обл., п. Пирогово, ул. Тимирязева, д. 14, кв. 40 <i class="need-b">уточнить у Каринэ: ООО или ИП</i></p>
+    <div class="foot-pay" id="payInfo">
+      <p class="foot-h">Оплата при получении — наличными или картой курьеру. <span class="only-rev">Онлайн-оплата и СБП — после подключения банка. </span><i class="need-b">нужен доступ / на одобрение</i></p>
+      <div class="pay-logos" aria-label="Способы оплаты">
+  <span class="plogo pl-visa" title="VISA"><svg viewBox="0 0 60 20" width="60" height="20" role="img" aria-label="VISA"><text x="2" y="16" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16" font-style="italic" fill="#5C5C5C">VISA</text></svg></span>
+  <span class="plogo pl-mc" title="Mastercard"><svg viewBox="0 0 120 22" width="120" height="22" role="img" aria-label="Mastercard"><circle cx="12" cy="11" r="8" fill="#8A8A8A"/><circle cx="20" cy="11" r="8" fill="#B0B0B0"/><text x="32" y="16" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="11" fill="#5C5C5C">mastercard</text></svg></span>
+  <span class="plogo pl-mir" title="МИР"><svg viewBox="0 0 52 20" width="52" height="20" role="img" aria-label="МИР"><text x="1" y="16" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="16" fill="#5C5C5C">МИР</text></svg></span>
+  <span class="plogo pl-sc" title="Mastercard SecureCode"><svg viewBox="0 0 120 28" width="120" height="28" role="img" aria-label="Mastercard SecureCode"><text x="0" y="12" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" fill="#6A6A6A">Mastercard</text><text x="0" y="24" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="9" fill="#6A6A6A">SecureCode</text></svg></span>
+  <span class="plogo pl-pci" title="PCI DSS"><svg viewBox="0 0 86 28" width="86" height="28" role="img" aria-label="PCI DSS"><rect x="1" y="1" width="84" height="26" rx="3" fill="none" stroke="#7A7A7A" stroke-width="1.5"/><text x="8" y="13" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="10" fill="#5C5C5C">PCI</text><text x="8" y="23" font-family="Arial, Helvetica, sans-serif" font-size="7.5" fill="#6A6A6A">DSS</text></svg></span>
+</div>
+    </div>
+    <div class="apps need">
+      <p>Мобильное приложение. Сейчас открывается RuStore. <span class="only-rev">Ссылки App Store, Google Play и AppGallery добавим, когда подтвердим, что они живые.</span></p>
+      <div class="app-links">
+        <a class="app-btn" href="#" data-ph="App Store">App Store</a>
+        <a class="app-btn" href="#" data-ph="Google Play">Google Play</a>
+        <a class="app-btn" href="#" data-ph="AppGallery">AppGallery</a>
+        <a class="app-btn" href="https://www.rustore.ru/catalog/app/app.chempionshashlik.rf" target="_blank" rel="noopener">RuStore</a>
+      </div>
+      <i class="need-b">ссылки приложений — подтвердить</i>
+    </div>
+    <p class="copy">© 2026 Чемпион мира по шашлыкам</p>
+    <nav class="legals">
+      <a href="legal/oferta.html">Публичная оферта</a>
+      <a href="legal/terms.html">Пользовательское соглашение</a>
+      <a href="legal/privacy.html">Политика конфиденциальности</a>
+      <a href="legal/consent.html">Согласие на обработку персональных данных</a>
+      <a href="legal/pdata.html">Политика обработки персональных данных</a>
+      <i class="need-b">страницы-заглушки, подготовить текст</i>
+    </nav>
+  </div>
 </footer>
 
 <div class="bar" id="bar"><div class="bar-hint" id="barHint"></div><button class="btn btn-red w100" id="barBtn"><span id="barCnt"></span>К оформлению · <span id="barSum">0 ₽</span></button></div>
@@ -229,7 +324,7 @@
 <aside class="sheet" id="cart" aria-label="Корзина" aria-hidden="true">
   <div class="sheet-h"><h2>Ваш заказ</h2><button class="x" data-close aria-label="Закрыть">✕</button></div>
   <div id="thanks" class="thanks" hidden></div>
-  <p class="cart-note">Приём заказов до 21:30 · в Пт–Вс и праздники доставка может занять больше времени</p>
+  <p class="cart-note need">Приём заказов до 21:30 · в Пт–Вс и праздники доставка может занять больше времени <i class="need-b">на одобрение</i></p>
   <div id="cartItems"></div>
   <div id="upsell" class="upsell" hidden></div>
   <form id="orderForm" autocomplete="on">
@@ -247,11 +342,18 @@
     <p class="fine" id="codeMsg"><em class="prop">промокод ПОДПИСКА −5% от 1 500 ₽ — предложение</em></p>
         </details>
     <label class="cb"><input type="checkbox" name="first"> Первый заказ (−10% от 1 000 ₽)</label>
+    <fieldset class="pay" id="payBox">
+      <legend>Оплата</legend>
+      <label class="pay-i"><input type="radio" name="pay" value="cash" checked> Наличными курьеру</label>
+      <label class="pay-i"><input type="radio" name="pay" value="card"> Картой курьеру</label>
+      <label class="pay-i pay-off"><input type="radio" name="pay" value="online" disabled> Картой онлайн или СБП <i class="need-b">нужен доступ / на одобрение</i></label>
+      <p class="fine">Сейчас заказ уходит в WhatsApp или Telegram, оплата — при получении. Онлайн-оплату подключим, когда будет доступ к банку.</p>
+    </fieldset>
 <div class="totals" id="totals"></div>
     <button class="btn btn-wa w100" type="submit" data-via="wa">Отправить заказ в WhatsApp</button>
     <button class="btn btn-tg w100" type="button" id="sendTg">Отправить в Telegram</button>
     <p class="fine"><em class="chk">номера WhatsApp и Telegram для заказов — заглушки</em></p>
-    <p class="fine">Без регистрации. Оплата при получении. Администратор перезвонит и подтвердит заказ. Нажимая кнопку, вы соглашаетесь с политикой конфиденциальности.</p>
+    <p class="fine">Без регистрации. Оплата при получении. Администратор перезвонит и подтвердит заказ. Нажимая кнопку, вы соглашаетесь с <a href="legal/privacy.html">политикой конфиденциальности</a> и <a href="legal/consent.html">согласием на обработку персональных данных</a>.</p>
     <div class="cart-soc"><b>Новости и акции</b><div class="soc-links" data-soc-list></div><p class="fine"><em class="chk">ссылки — заглушки</em></p></div>
   </form>
 </aside>
@@ -262,8 +364,8 @@
 </aside>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=9"></script>
-<script src="stories.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="data.js?v=10"></script>
+<script src="stories.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

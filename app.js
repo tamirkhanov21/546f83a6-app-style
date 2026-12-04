@@ -1,14 +1,18 @@
 /* Чемпион мира по шашлыкам — витрина v2. Статика, без сервера. */
 (function(){
 'use strict';
+var REVIEW=/(?:^|[?&])review=1(?:&|$)/.test(location.search);
+if(REVIEW){document.body.classList.add('review');var rb=document.getElementById('revbar');if(rb)rb.hidden=false;var syncRevH=function(){if(rb)document.documentElement.style.setProperty('--revh',rb.offsetHeight+'px')};syncRevH();window.addEventListener('resize',syncRevH)}
+function legalHref(href){return REVIEW && href.indexOf('legal/')===0 ? href+(href.indexOf('?')>=0?'&':'?')+'review=1' : href}
+
 /* ===== НАСТРОЙКИ (заменить перед запуском) ===== */
 var CONFIG={
-  WA:'79000000000',            // ЗАГЛУШКА: номер WhatsApp для заказов, уточнить у Карине
-  TG:'username_zakazov',       // ЗАГЛУШКА: Telegram-аккаунт для заказов, уточнить у Карине
+  WA:'79000000000',            // ЗАГЛУШКА: номер WhatsApp для заказов, уточнить у Каринэ
+  TG:'username_zakazov',       // ЗАГЛУШКА: Telegram-аккаунт для заказов, уточнить у Каринэ
   PICKUP_OFF:0.10,             // предложение: самовывоз −10%
   FIRST_OFF:0.10, FIRST_MIN:1000 // как на текущем сайте: −10% на первый заказ от 1 000 ₽
 };
-/* Зоны доставки — предложение, уточнить у Карине. 500 ₽ в Мытищах — как на текущем сайте. */
+/* Зоны доставки — предложение, уточнить у Каринэ. 500 ₽ в Мытищах — как на текущем сайте. */
 var ZONES=[
   {id:'myt',name:'Мытищи',short:'Мытищи (до ~6 км)',fee:500,free:3000,min:0,time:'60–90 мин'},
   {id:'near',name:'Королёв, Пирогово, Лесные Поляны',short:'Ближние города',fee:700,free:4000,min:2000,time:'70–100 мин'},
@@ -54,7 +58,7 @@ $('#promoList').innerHTML=PROMOS.map(function(p,i){return '<button type="button"
 
 /* ===== Истории и вес ===== */
 var ST=window.STORIES||{};
-var ST_LABEL='история — черновик, подтвердить у Карине или заменить её реальной';
+var ST_LABEL='история — черновик, подтвердить у Каринэ или заменить её реальной';
 function stOf(id){return ST[id]||null}
 function dispName(id,fb){var s=stOf(id);return (s&&s.alias)?s.alias:fb}
 function parseKg(label){var m=String(label).replace(',','.').match(/([\d.]+)\s*кг/i);return m?Math.round(parseFloat(m[1])*10)/10:null}
@@ -172,7 +176,7 @@ document.addEventListener('change',function(e){
  var sel=e.target.closest('[data-w]');if(sel){setKg(sel.closest('.item'),+sel.value);return}
  var vs=e.target.closest('[data-vsel]');if(vs){var card=vs.closest('.item'),it=ITEMS[card.dataset.id];$('.p',card).textContent=rub(it.v[+vs.value][1])}
 });
-var PROP_FULL='<em class="prop">предложение, согласовать с Карине</em>';
+var PROP_FULL='<em class="prop">предложение, согласовать с Каринэ</em>';
 
 /* ===== Банкет ===== */
 $('#bqList').innerHTML=D.banquet.map(function(b){
@@ -249,7 +253,7 @@ function render(){var n=cart.reduce(function(a,c){return a+c.q},0),s=sums();
    t+='<div><span>'+(s.delLabel||'Доставка')+'</span><span>'+dv+'</span></div>';
    if(s.hint)t+='<span class="hint">'+s.hint+'</span>';
    if(s.need)t+='<span class="hint warn">Минимум заказа в этой зоне: '+rub(s.need)+'. Добавьте ещё '+rub(s.need-s.pay)+'.</span>';
-   t+='<span class="hint">Цены зон — предложение, уточнить у Карине.</span>';
+   t+='<span class="hint">Цены зон — предложение, уточнить у Каринэ.</span>';
  }
  t+='<div class="t"><span>Итого</span><span>'+(s.ask&&s.sub?rub(s.total)+' + доставка':'')+(s.ask&&s.sub?'':rub(s.total))+'</span></div>';$('#totals').innerHTML=t;
  $('#zoneInfo').innerHTML=zoneLine();
@@ -304,7 +308,10 @@ function orderText(){var f=$('#orderForm'),s=sums(),L=['Заказ с сайта
  L.push('');if(s.disc)L.push(s.why+': −'+rub(s.disc));
  if(mode==='pickup')L.push('Самовывоз: Мытищи, ул. Белобородова, вл. 2Б');
  else{L.push('Зона: '+s.z.name);L.push(s.ask?'Доставка: уточнить по адресу':'Доставка: '+(s.del?rub(s.del):'бесплатно')+', ориентир '+s.z.time)}
- L.push('Итого: '+(s.ask?rub(s.total)+' + доставка':rub(s.total)),'','Имя: '+f.name.value,'Телефон: '+f.phone.value);
+ var payMap={cash:'наличными курьеру',card:'картой курьеру',online:'картой онлайн или СБП'};
+ var pay=(f.pay&&f.pay.value)||'cash';
+ L.push('Итого: '+(s.ask?rub(s.total)+' + доставка':rub(s.total)));
+ L.push('Оплата: '+(payMap[pay]||pay),'','Имя: '+f.name.value,'Телефон: '+f.phone.value);
  if(mode==='delivery')L.push('Адрес: '+f.addr.value);if(f.time.value)L.push('Когда: '+f.time.value);if(f.comment.value)L.push('Комментарий: '+f.comment.value);
  return L.join('\n')}
 function waUrl(t){return 'https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t)}
@@ -336,6 +343,60 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
 /* ===== Зона доставки: выбор в шапке и в корзине синхронны ===== */
 (function(){var opts=ZONES.map(function(z){return '<option value="'+z.id+'">'+z.short+(z.ask?'':' — '+z.fee+' ₽')+'</option>'}).join('');
  ['#zoneSel','#zoneHero'].forEach(function(id){var sel=$(id);sel.innerHTML=opts;sel.value=zoneId;sel.addEventListener('change',function(){zoneId=sel.value;$('#zoneSel').value=zoneId;$('#zoneHero').value=zoneId;render()})})})();
+
+
+/* ===== Режим для Каринэ, поиск, сохранённый адрес ===== */
+(function(){
+  var openRev=function(){var sh=$('#revSheet');if(!sh)return;closeStory();closeCart();sh.classList.add('show');sh.setAttribute('aria-hidden','false');$('#sheetBg').classList.add('show')};
+  var closeRev=function(){var sh=$('#revSheet');if(!sh)return;sh.classList.remove('show');sh.setAttribute('aria-hidden','true');if(!$('#cart').classList.contains('show')&&!$('#story').classList.contains('show'))$('#sheetBg').classList.remove('show')};
+  if($('#revOpen'))$('#revOpen').addEventListener('click',openRev);
+  var cr=$('[data-close-rev]');if(cr)cr.addEventListener('click',closeRev);
+  var _closeAll=closeAll;
+  closeAll=function(){_closeAll();closeRev()};
+  if(REVIEW){document.querySelectorAll('a[href^="legal/"]').forEach(function(a){a.href=legalHref(a.getAttribute('href'))})}
+})();
+
+/* сохраненные имя, телефон, адрес, оплата — без регистрации */
+(function(){
+  var KEY='cms_guest',f=$('#orderForm');if(!f)return;
+  try{var g=JSON.parse(localStorage.getItem(KEY)||'{}');
+    if(g.name)f.name.value=g.name;if(g.phone)f.phone.value=g.phone;if(g.addr)f.addr.value=g.addr;
+    if(g.time)f.time.value=g.time;
+    if(g.pay){var r=f.querySelector('[name=pay][value="'+g.pay+'"]');if(r&&!r.disabled)r.checked=true}
+  }catch(e){}
+  function saveGuest(){try{localStorage.setItem(KEY,JSON.stringify({name:f.name.value,phone:f.phone.value,addr:f.addr.value,time:f.time.value,pay:(f.pay&&f.pay.value)||'cash'}))}catch(e){}}
+  f.addEventListener('change',saveGuest);f.addEventListener('blur',saveGuest,true);
+})();
+
+/* поиск по меню, сетам и комбо */
+(function(){
+  var inp=$('#q'),box=$('#qRes');if(!inp||!box)return;
+  function all(){
+    var a=[];
+    D.items.forEach(function(it){a.push({id:it.id,name:dispName(it.id,it.name),sub:it.name,img:it.img||'',pack:0})});
+    D.sets.concat(D.combos).forEach(function(s){a.push({id:s.id,name:dispName(s.id,s.name),sub:s.who,img:IMG[(SETIMG[s.id]||[])[0]]||'',pack:1})});
+    return a;
+  }
+  var CATALOG=null;
+  function go(id){
+    box.hidden=true;inp.blur();
+    var el=document.querySelector('.item[data-id="'+id+'"]')||document.getElementById(id);
+    if(el){el.scrollIntoView({block:'center'});el.classList.add('hit-on');setTimeout(function(){el.classList.remove('hit-on')},1600)}
+  }
+  function run(){
+    var q=inp.value.trim().toLowerCase().replace(/ё/g,'е');
+    if(q.length<2){box.hidden=true;box.innerHTML='';return}
+    if(!CATALOG)CATALOG=all();
+    var hits=CATALOG.filter(function(x){return (x.name+' '+x.sub).toLowerCase().replace(/ё/g,'е').indexOf(q)>=0}).slice(0,8);
+    if(!hits.length){box.hidden=false;box.innerHTML='<div class="empty">Ничего не нашли. Попробуйте «шейка», «хинкали» или «сет».</div>';return}
+    box.hidden=false;
+    box.innerHTML=hits.map(function(x){return '<button type="button" data-go-item="'+x.id+'">'+(x.img?'<img src="'+x.img+'" alt="">':'')+'<span><strong>'+esc(x.name)+'</strong><small>'+esc(x.sub)+'</small></span></button>'}).join('');
+  }
+  inp.addEventListener('input',run);
+  inp.addEventListener('keydown',function(e){if(e.key==='Escape'){inp.value='';run()}});
+  box.addEventListener('click',function(e){var b=e.target.closest('[data-go-item]');if(b)go(b.dataset.goItem)});
+  document.addEventListener('click',function(e){if(!e.target.closest('#find')){box.hidden=true}});
+})();
 
 render();
 })();
