@@ -271,7 +271,7 @@ function zoneLine(){var z=zone();
  return 'Доставка '+rub(z.fee)+' · бесплатно от '+rub(z.free)+' · '+z.time+(z.min?' · минимум '+rub(z.min):'')+(REVIEW?' <em class="prop mini">предл.</em>':'')}
 function render(){var n=cart.reduce(function(a,c){return a+c.q},0),s=sums();
  $('#cartSum').textContent=rub(s.sub);var cc=$('#cartCount');cc.textContent=n||'';if(n)cc.removeAttribute('data-z');else cc.setAttribute('data-z','');
- $('#barSum').textContent=rub(s.total);$('#barCnt').textContent=n?n+' поз. · ':'';
+ $('#barSum').textContent=rub(s.sub-s.disc);$('#barCnt').textContent=n?n+' поз. · ':'';
  var h='',pct=0;
  if(n){
   if(mode==='pickup')h='Самовывоз: Мытищи, ул. Белобородова, вл. 2Б';
