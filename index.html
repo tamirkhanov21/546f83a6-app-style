@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Чемпион мира по шашлыкам — доставка в Мытищах, Королёве и Москве</title>
-<meta name="description" content="Шашлык на углях с доставкой по Мытищам, Королёву, ближайшим городам и Москве. Сеты на компанию, банкеты, самовывоз с ул. Белобородова.">
-<link rel="canonical" href="https://xn----8sbnaoadlejenmm7a8f2ab2d.xn--p1ai/">
+<title>Чемпион мира по шашлыкам — предпросмотр вёрстки</title>
+<meta name="description" content="Предпросмотр новой сетки карточек. Основной сайт не менялся.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://tamirkhanov21.github.io/546f83a6-app-style/">
 <meta name="theme-color" content="#C90016">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,7 +14,9 @@
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css?v=15">
 </head>
-<body>
+<body class="app-style">
+<p class="preview-note">Предпросмотр новой сетки карточек. Основной сайт не менялся.</p>
+
 
 <header class="top" id="top">
   <a class="brand" href="#" aria-label="Чемпион мира по шашлыкам — наверх"><img src="brand/logo_header_300x120.png" width="150" height="60" alt="Чемпион мира по шашлыкам"></a>
@@ -318,6 +321,33 @@
   <div id="storyBody"></div>
 </aside>
 <div class="toast" id="toast"></div>
+
+
+<nav class="appnav" id="appnav" aria-label="Навигация">
+  <a href="#" data-nav="home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3 11h2v9h6v-6h2v6h6v-9h2L12 3.2z"/></svg>
+    Главная
+  </a>
+  <a href="#hits" data-nav="menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+    Меню
+  </a>
+  <a href="#promo" data-nav="promo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.8 3.2 20.8 11l-9 9-8-8 9-8.8M14.5 8A1.5 1.5 0 1 0 14.5 11 1.5 1.5 0 0 0 14.5 8zM9.5 13A1.5 1.5 0 1 0 9.5 16 1.5 1.5 0 0 0 9.5 13z"/></svg>
+    Акции
+  </a>
+  <button type="button" data-nav="cart" id="navCart" aria-label="Корзина">
+    <span class="nav-ico">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4l.6 3H21l-2 8H7.4L4.3 2H1v2h3.3z"/></svg>
+      <i id="navCount" data-z></i>
+    </span>
+    <span id="navLab">Корзина</span>
+  </button>
+  <a href="#info" data-nav="ship">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+    Доставка
+  </a>
+</nav>
 
 <script src="data.js?v=14"></script>
 <script src="stories.js?v=12"></script>
