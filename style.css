@@ -663,3 +663,27 @@ html.pop-open,html.pop-open body{overflow:hidden}
   .hx-offer{display:flex;width:fit-content;margin-left:0}
 }
 @media(min-width:700px){.gift .g-from{justify-self:start}}
+
+/* шапка: знак на тёмной плитке, как на аватаре */
+.brand{display:flex;align-items:center;flex:none;width:48px;height:48px;border-radius:12px;overflow:hidden;background:#0C0A0A;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.brand img{height:48px;width:48px;display:block;object-fit:cover}
+.top{height:60px;padding-top:6px;padding-bottom:6px}
+.tabs{top:60px}
+@media(max-width:699px){.brand, .brand img{width:44px;height:44px;border-radius:11px}.top{height:56px}.tabs{top:56px}}
+.review .tabs{top:calc(var(--revh,0px) + 60px)}
+@media(max-width:699px){.review .tabs{top:calc(var(--revh,0px) + 56px)}}
+
+/* корзина: явная кнопка «Удалить» на каждой позиции */
+.ci{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"ph name sum" "ph act act";gap:6px 10px;align-items:center;padding:12px 0}
+.ci>img{grid-area:ph;align-self:start}
+.ci .n{grid-area:name;min-width:0}
+.ci .s{grid-area:sum;align-self:start;padding-top:2px}
+.ci-act{grid-area:act;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rm{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:10px;background:#F8E8E8;color:#9A1C1C;font:700 13px/1 Manrope;flex:none}
+.rm svg{width:16px;height:16px;fill:currentColor;display:block}
+.rm:active{background:#F0D0D0}
+.gift-ci .ci-act,.gift-ci .rm{display:none}
+@media(min-width:520px){
+  .ci{grid-template-columns:52px minmax(0,1fr) auto auto;grid-template-areas:"ph name act sum";align-items:center}
+  .ci .s{align-self:center;padding-top:0}
+}
