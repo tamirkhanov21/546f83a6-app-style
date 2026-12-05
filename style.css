@@ -154,7 +154,7 @@ em.chk{background:#E4F0FF;color:#0B4A8F;border:1px solid #B9D5F7}
 .ci .s{min-width:64px;text-align:right;font-weight:800;font-size:14px;white-space:nowrap}
 .empty{padding:26px 0;text-align:center;color:#8a817a}
 form label{display:block;font-size:13px;font-weight:700;color:#5c544e;margin-top:10px}
-form input:not([type=checkbox]),form textarea{display:block;width:100%;margin-top:4px;font:500 16px Manrope;padding:12px 14px;border-radius:12px;border:1px solid #ddd3ca;background:#FBF9F7}
+form input:not([type=checkbox]):not([type=radio]),form textarea{display:block;width:100%;margin-top:4px;font:500 16px Manrope;padding:12px 14px;border-radius:12px;border:1px solid #ddd3ca;background:#FBF9F7}
 form .cb{display:flex;gap:8px;align-items:center;font-size:14px}
 form .cb input{width:20px;height:20px;accent-color:var(--red)}
 .seg2{margin-top:14px}
