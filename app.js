@@ -167,9 +167,9 @@ $('#hitList').innerHTML=HITS.map(function(k){return PACKS[k]?packCard(PACKS[k]):
 $('#setList').innerHTML=D.sets.map(packCard).join('')+(byCat.kombo||[]).map(itemCard).join('');
 $('#comboList').innerHTML=D.combos.map(packCard).join('');
 var GROUPS=[
- ['cat-meat','Шашлык из мяса',['meat'],'Цена за сырой вес — готовый шашлык весит примерно на треть меньше.'],
- ['cat-bird','Птица на мангале',['bird'],'Цена за сырой вес.'],
- ['cat-fish','Рыба на мангале',['fish'],'Цена за сырой вес.'],
+ ['cat-meat','Шашлык из мяса',['meat'],'Вес нетто — готовый шашлык после мангала весит примерно на треть меньше.'],
+ ['cat-bird','Птица на мангале',['bird'],'Вес нетто.'],
+ ['cat-fish','Рыба на мангале',['fish'],'Вес нетто.'],
  ['cat-kitchen','Кавказская кухня и супы',['hot','soups'],''],
  ['cat-shaurma','Шаурма',['shaurma'],''],
  ['cat-sides','Гарниры и салаты',['garnish','salads'],''],
@@ -323,10 +323,10 @@ function openDetail(id,focus){
   h+=bdgHtml(badgesFor(id,pack||null));
   if(it){
     if(s&&s.alias)h+='<p class="st-orig">В меню: '+esc(it.name)+'</p>';
-    h+='<p class="st-meta">'+(isKg(it)?'цена за сырой вес · от '+rub(priceAt(it,0.5))+' за 0,5 кг':esc(it.v.map(function(x){return x[0]+' — '+rub(x[1])}).join(' · ')))+'</p>';
+    h+='<p class="st-meta">'+(isKg(it)?'вес нетто · от '+rub(priceAt(it,0.5))+' за 0,5 кг':esc(it.v.map(function(x){return x[0]+' — '+rub(x[1])}).join(' · ')))+'</p>';
     if(it.desc)h+='<p class="st-desc">'+esc(it.desc)+'</p>';
   }else{
-    h+='<p class="st-meta">'+esc(pack.who)+(pack.meat?' · мяса '+String(pack.meat).replace('.',',')+' кг (сырой вес)':'')+'</p>';
+    h+='<p class="st-meta">'+esc(pack.who)+(pack.meat?' · мяса '+String(pack.meat).replace('.',',')+' кг (вес нетто)':'')+'</p>';
     h+='<ul class="comp">'+pack.lines.map(function(l){return '<li><span>'+esc(l.t)+(l.q>1&&!/× /.test(l.t)&&!/ [0-9,]+ кг$/.test(l.t)?' × '+l.q:'')+'</span><span>'+rub(l.sum)+'</span></li>'}).join('')+'</ul>';
     h+='<p class="st-pr">'+(packOld(pack)>packPrice(pack)?'<s>'+(id===WEEK.id?'обычно ':'по меню ')+rub(packOld(pack))+'</s> ':'')+'<b>'+rub(packPrice(pack))+'</b>'+(packOld(pack)>packPrice(pack)?' <span class="save">выгода '+rub(packOld(pack)-packPrice(pack))+'</span>':'')+'</p><p>'+PROP_FULL+'</p>';
   }
