@@ -45,8 +45,8 @@ if(REVIEW){
 
 /* ===== НАСТРОЙКИ (заменить перед запуском) ===== */
 var CONFIG={
-  WA:'79000000000',            // ЗАГЛУШКА: номер WhatsApp для заказов, уточнить у Каринэ
-  TG:'username_zakazov',       // ЗАГЛУШКА: Telegram-аккаунт для заказов, уточнить у Каринэ
+  WA:'79269465086',            // WhatsApp для заказов (Каринэ)
+  TG:'+79269465086',       // Telegram для заказов (по номеру Каринэ)
   PICKUP_OFF:0.10,             // предложение: самовывоз −10%
   FIRST_OFF:0.10, FIRST_MIN:1000 // как на текущем сайте: −10% на первый заказ от 1 000 ₽
 };
@@ -353,7 +353,7 @@ function orderText(){var f=$('#orderForm'),s=sums(),L=['Заказ с сайта
  if(mode==='delivery')L.push('Адрес: '+f.addr.value);if(f.time.value)L.push('Когда: '+f.time.value);if(f.comment.value)L.push('Комментарий: '+f.comment.value);
  return L.join('\n')}
 function waUrl(t){return 'https://wa.me/'+CONFIG.WA+'?text='+encodeURIComponent(t)}
-function tgUrl(t){return 'https://t.me/'+CONFIG.TG+'?text='+encodeURIComponent(t)}
+function tgUrl(t){return 'https://t.me/'+CONFIG.TG+(CONFIG.TG.charAt(0)=='+'?'':'?text='+encodeURIComponent(t))}
 function openLink(u){window.open(u,'_blank','noopener')}
 function valid(){var f=$('#orderForm');if(!cart.length){toast('Добавьте блюда в корзину');return false}
  if(!f.name.value.trim()||f.phone.value.replace(/\D/g,'').length<10){toast('Укажите имя и телефон');return false}
