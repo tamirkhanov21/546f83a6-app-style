@@ -34,7 +34,7 @@ if(REVIEW){
   '</ol></div></aside>';
   while(revMount.firstChild) document.body.insertBefore(revMount.firstChild, document.body.firstChild);
   document.body.classList.add('review');
-  var RK={p:'предложение',c:'уточнить',pk:' — предложение, уточнить у Каринэ',rv:'с текущего сайта — подтвердить у Каринэ',soc:'ссылки — заглушки, уточнить у Каринэ',soc2:'ссылки на VK, Telegram и MAX — заглушки',wa:'номера WhatsApp и Telegram для заказов — заглушки',sl:'ссылки — заглушки',n:'на одобрение',ap:'ссылки приложений — подтвердить',lg:'страницы-заглушки, подготовить текст',ip:'уточнить у Каринэ: ООО или ИП',pay:'нужен доступ / на одобрение',code:'промокод ПОДПИСКА −5% от 1 500 ₽ — предложение'};
+  var RK={p:'предложение',c:'уточнить',pk:' — предложение, уточнить у Каринэ',rv:'с текущего сайта — подтвердить у Каринэ',soc:'ссылки — заглушки, уточнить у Каринэ',soc2:'ссылки на VK, Telegram и MAX — заглушки',wa:'номера WhatsApp и Telegram для заказов — заглушки',sl:'ссылки — заглушки',n:'на одобрение',ap:'ссылки приложений — подтвердить',lg:'страницы-заглушки, подготовить текст',ip:'уточнить у Каринэ: ООО или ИП',pay:'нужен доступ / на одобрение',code:'промокод ПОДПИСКА −5% от 1 500 ₽ — предложение',gift:'пороги и подарки — заглушка, утвердить у Каринэ'};
   var ROK={faq1:' Все цифры — предложение, их подтвердит Каринэ.',faq2:'Это предложение, ',pay:'Онлайн-оплата и СБП — после подключения банка. ',apps:'Ссылки App Store, Google Play и AppGallery добавим, когда подтвердим, что они живые.'};
   document.querySelectorAll('[data-rk]').forEach(function(el){var v=RK[el.getAttribute('data-rk')];if(v)el.textContent=v});
   document.querySelectorAll('[data-rok]').forEach(function(el){var v=ROK[el.getAttribute('data-rok')];if(v)el.textContent=v});
@@ -49,6 +49,18 @@ var CONFIG={
   TG:'+79269465086',       // Telegram для заказов (по номеру Каринэ)
   PICKUP_OFF:0.10,             // предложение: самовывоз −10%
   FIRST_OFF:0.10, FIRST_MIN:2000 // −10% на первый заказ, если сумма блюд от 2 000 ₽
+};
+/* ===== ПОДАРКИ К ЗАКАЗУ — ЗАГЛУШКА, утвердить у Каринэ =====
+   from — порог по сумме блюд (до скидок и доставки), ₽
+   items — блюда из меню (часть id после «__» в data.js); выгода считается по ценам меню
+   stack:false — гость получает подарок самого высокого достигнутого порога */
+var GIFTS={
+  stack:false,
+  list:[
+    {from:2000, title:'Соус шашлычный',   items:['sous-shashlyichnyiy']},
+    {from:3500, title:'Лаваш и соленья',  items:['lavash','solenya']},
+    {from:5000, title:'Овощи гриль, 1 кг', items:['ovoschi-gril']}
+  ]
 };
 /* Зоны доставки — предложение, уточнить у Каринэ. 500 ₽ в Мытищах — как на текущем сайте. */
 var ZONES=[
@@ -195,12 +207,12 @@ function cardState(card){ // что сейчас выбрано в карточ�
   if(isKg(it)){var kg=+card.dataset.kg||defKg(it);return {key:it.id+'|kg:'+kg,sub:fmtKg(kg),price:priceAt(it,kg)}}
   var vs=$('[data-vsel]',card),k=vs?+vs.value:0;return {key:it.id+'|'+k,sub:it.v[k][0],price:it.v[k][1]}
 }
-function addItem(it,st,btn){
+function addItem(it,st,btn,q){
   var name=dispName(it.id,it.name);
-  add({key:st.key,name:name,sub:st.sub+(name!==it.name?' · '+it.name:''),price:st.price,img:it.img});
+  add({key:st.key,name:name,sub:st.sub+(name!==it.name?' · '+it.name:''),price:st.price,img:it.img},q);
   tick(btn);
 }
-function addPack(s,btn){add({key:s.id,name:dispName(s.id,s.name),sub:s.who,price:packPrice(s),img:IMG[(SETIMG[s.id]||[])[0]]||''});tick(btn)}
+function addPack(s,btn,q){add({key:s.id,name:dispName(s.id,s.name),sub:s.who,price:packPrice(s),img:IMG[(SETIMG[s.id]||[])[0]]||''},q);tick(btn)}
 function tick(b){if(!b)return;b.classList.add('ok');b.innerHTML='✓';setTimeout(function(){b.classList.remove('ok');b.innerHTML=CART_ICO},700)}
 document.addEventListener('click',function(e){
  var t=e.target;
@@ -213,7 +225,7 @@ document.addEventListener('click',function(e){
   if(st){e.preventDefault();var it0=ITEMS[card.dataset.id];setKg(card,(+card.dataset.kg||defKg(it0))+(+st.dataset.wstep));return}
   if(t.closest('.plus')){if(card.dataset.pack)addPack(PACKS[card.dataset.id],t.closest('.plus'));else addItem(ITEMS[card.dataset.id],cardState(card),t.closest('.plus'));return}
  }
- if(op){e.preventDefault();openDetail(op.dataset.open,op.dataset.focus);return}
+ if(op){e.preventDefault();openPop(op.dataset.open,op.dataset.focus);return}
  var a=t.closest('[data-add-id]');if(a){var id=a.dataset.addId;
    if(PACKS[id])addPack(PACKS[id]);else{var c=$('.item[data-id="'+id+'"]');var it=ITEMS[id];addItem(it,c?cardState(c):(isKg(it)?{key:id+'|kg:'+defKg(it),sub:fmtKg(defKg(it)),price:priceAt(it,defKg(it))}:{key:id+'|0',sub:it.v[0][0],price:it.v[0][1]}))}
    closeAll();return}
@@ -252,7 +264,28 @@ var cart=[];try{cart=JSON.parse(localStorage.getItem('cms_cart')||'[]')}catch(e)
 var mode='delivery',codeOk=false;
 var CODE={name:'ПОДПИСКА',off:0.05,min:1500};
 function save(){try{localStorage.setItem('cms_cart',JSON.stringify(cart))}catch(e){}}
-function add(x){var f=cart.filter(function(c){return c.key===x.key})[0];if(f)f.q++;else{x.q=1;cart.push(x)}save();render();toast('Добавлено: '+x.name)}
+function add(x,q){q=q||1;var f=cart.filter(function(c){return c.key===x.key})[0];if(f)f.q+=q;else{x.q=q;cart.push(x)}save();render();giftToast(x.name+(x.sub?' · '+String(x.sub).split(' · ')[0]:'')+(q>1?' × '+q:''))}
+/* ===== Подарки: расчёт ===== */
+function giftVal(g){return g.items.reduce(function(a,k){var it=SFX[k];return a+(it?it.v[0][1]:0)},0)}
+function giftState(sub){var L=GIFTS.list.slice().sort(function(a,b){return a.from-b.from});
+  var got=L.filter(function(g){return sub>=g.from}),next=L.filter(function(g){return sub<g.from})[0]||null;
+  if(!GIFTS.stack&&got.length)got=[got[got.length-1]];
+  return {got:got,next:next,left:next?next.from-sub:0,top:L[L.length-1],save:got.reduce(function(a,g){return a+giftVal(g)},0)}}
+function giftSub(){return cart.reduce(function(a,c){return a+c.price*c.q},0)}
+function giftToast(name){var g=giftState(giftSub()),line;
+  if(g.next&&g.got.length)line='<span class="ok">Подарок ваш: '+esc(g.got[0].title.toLowerCase())+'!</span><span>Ещё '+rub(g.left)+' — и будет '+esc(g.next.title.toLowerCase())+'</span>';
+  else if(g.next)line='<span>Осталось '+rub(g.left)+' до подарка: '+esc(g.next.title.toLowerCase())+'</span>';
+  else line='<span class="ok">Подарок ваш: '+esc(g.got.map(function(x){return x.title.toLowerCase()}).join(', '))+'! Выгода '+rub(g.save)+'</span>';
+  toastHtml('<b>Добавлено: '+esc(name)+'</b>'+line,3200)}
+function giftBoxHtml(sub,compact){var g=giftState(sub),L=GIFTS.list,max=g.top.from;
+  var pct=Math.min(100,sub/max*100);
+  var h='<div class="gp"><div class="gp-bar"><u style="width:'+pct+'%"></u>'+L.map(function(x){return '<i class="'+(sub>=x.from?'on':'')+'" style="left:'+(x.from/max*100)+'%"></i>'}).join('')+'</div>';
+  h+='<div class="gp-t">';
+  if(g.got.length)h+='<b class="ok">В подарок: '+esc(g.got.map(function(x){return x.title}).join(', '))+' · выгода '+rub(g.save)+'</b>';
+  if(g.next)h+='<span>'+(sub?'Ещё ':'Закажите от ')+rub(sub?g.left:g.next.from)+(sub?' до подарка: ':' — подарок: ')+esc(g.next.title.toLowerCase())+'</span>';
+  else if(sub)h+='<span>Максимальный подарок — ваш</span>';
+  return h+'</div></div>'}
+function giftLines(){var g=giftState(giftSub());return g.got}
 function sums(){var sub=cart.reduce(function(a,c){return a+c.price*c.q},0);var first=$('[name=first]').checked&&sub>=CONFIG.FIRST_MIN;
  var code=codeOk&&sub>=CODE.min;
  var off=0,why='';if(mode==='pickup'){off=CONFIG.PICKUP_OFF;why='Самовывоз −10%'}
@@ -297,6 +330,8 @@ function render(){var n=cart.reduce(function(a,c){return a+c.q},0),s=sums();
  $('#bar').classList.toggle('show',n>0&&!$('#cart').classList.contains('show'));
  $('#cartItems').innerHTML=n?cart.map(function(c,i){return '<div class="ci">'+(c.img?'<img src="'+c.img+'" alt="">':'')+'<div class="n">'+esc(c.name)+'<small>'+esc(c.sub)+' · '+rub(c.price)+'</small></div><div class="qty"><button data-q="-1" data-i="'+i+'" aria-label="Меньше">−</button><span>'+c.q+'</span><button data-q="1" data-i="'+i+'" aria-label="Больше">+</button></div><div class="s">'+rub(c.price*c.q)+'</div></div>'}).join(''):'<div class="empty">Корзина пока пустая. Добавьте блюда из меню.</div>';
  renderUpsell();
+ var gb=$('#giftBox');if(gb){gb.hidden=!n;gb.innerHTML=n?'<div class="gb-h"><b>Подарки к заказу</b>'+(REVIEW?' <em class="prop mini">заглушка</em>':'')+'</div>'+giftBoxHtml(s.sub)+giftLines().map(function(g){return '<div class="ci gift-ci">'+(SFX[g.items[0]]&&SFX[g.items[0]].img?'<img src="'+SFX[g.items[0]].img+'" alt="">':'')+'<div class="n">'+esc(g.title)+'<small>подарок к заказу от '+rub(g.from)+'</small></div><div class="s"><s>'+rub(giftVal(g))+'</s> 0 ₽</div></div>'}).join(''):''}
+ var gpr=$('#giftProg');if(gpr)gpr.innerHTML=giftBoxHtml(s.sub);
  var t='<div><span>Блюда</span><span>'+rub(s.sub)+'</span></div>';
  if(s.disc)t+='<div><span>'+s.why+'</span><span>−'+rub(s.disc)+'</span></div>';
  if(s.sub>0&&s.sub<CONFIG.FIRST_MIN)t+='<span class="hint">Скидка −10% на первый заказ — от '+rub(CONFIG.FIRST_MIN)+', осталось '+rub(CONFIG.FIRST_MIN-s.sub)+'</span>';
@@ -351,12 +386,13 @@ function openDetail(id,focus){
 }
 $('#sheetBg').addEventListener('click',closeAll);$('[data-close]').addEventListener('click',closeCart);
 $('[data-close-story]').addEventListener('click',function(){closeStory();if(!$('#cart').classList.contains('show'))$('#sheetBg').classList.remove('show');render()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAll()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#pop').hidden)closePop();else closeAll()}});
 $('#cartBtn').addEventListener('click',openCart);$('#barBtn').addEventListener('click',openCart);
 
 /* ===== Отправка заказа ===== */
 function orderText(){var f=$('#orderForm'),s=sums(),L=['Заказ с сайта «Чемпион мира по шашлыкам»',''];
  cart.forEach(function(c){L.push('• '+c.name+' ('+c.sub+') × '+c.q+' = '+rub(c.price*c.q))});
+ var gl=giftLines();gl.forEach(function(g){L.push('Подарок к заказу: '+g.title+' (по меню '+rub(giftVal(g))+', в подарок)')});
  L.push('');if(s.disc)L.push(s.why+': −'+rub(s.disc));
  if(mode==='pickup')L.push('Самовывоз: Мытищи, ул. Белобородова, вл. 2Б');
  else{L.push('Зона: '+s.z.name);L.push(s.ask?'Доставка: уточнить по адресу':'Доставка: '+(s.del?rub(s.del):'бесплатно')+', ориентир '+s.z.time)}
@@ -380,7 +416,8 @@ function showThanks(via){var b=$('#thanks');
 $('#orderForm').addEventListener('submit',function(e){e.preventDefault();if(valid()){openLink(waUrl(orderText()));showThanks('WhatsApp')}});
 $('#sendTg').addEventListener('click',function(){if(!valid())return;var t=orderText();try{navigator.clipboard.writeText(t)}catch(e){}toast('Текст заказа скопирован — вставьте его в чат');openLink(tgUrl(t));showThanks('Telegram')});
 $('#waLink').href=waUrl('Здравствуйте! Хочу сделать заказ.');$('#tgLink').href='https://t.me/'+CONFIG.TG;
-var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},1800)}
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.remove('rich');t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},1800)}
+function toastHtml(h,ms){var t=$('#toast');t.innerHTML=h;t.classList.add('rich','show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},ms||2600)}
 
 /* ===== Вкладки: подсветка текущего раздела ===== */
 var tabs=$$('#tabs a'),secs=tabs.map(function(a){return $(a.getAttribute('href'))}),curTab=-1,tick2=false;
@@ -395,10 +432,10 @@ function syncAppNav(){
   var cur='home';
   if(cartOpen)cur='cart';
   else{
-    var info=$('#info'), promo=$('#promo'), sets=$('#sets'), hits=$('#hits'), y=150;
+    var info=$('#info'), gifts=$('#gifts'), tabs0=$('#find'), y=150;
     if(info&&info.getBoundingClientRect().top<=y)cur='ship';
-    else if(promo&&sets&&promo.getBoundingClientRect().top<=y&&sets.getBoundingClientRect().top>y+40)cur='promo';
-    else if(hits&&hits.getBoundingClientRect().top<=y+20)cur='menu';
+    else if(tabs0&&tabs0.getBoundingClientRect().top<=y+20)cur='menu';
+    else if(gifts&&gifts.getBoundingClientRect().top<=y+60)cur='promo';
     else cur='home';
   }
   nav.querySelectorAll('[data-nav]').forEach(function(el){el.classList.toggle('on',el.getAttribute('data-nav')===cur)});
@@ -475,6 +512,94 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#
   box.addEventListener('click',function(e){var b=e.target.closest('[data-go-item]');if(b)go(b.dataset.goItem)});
   document.addEventListener('click',function(e){if(!e.target.closest('#find')){box.hidden=true}});
 })();
+
+/* ===== Подарки: блок под первым экраном ===== */
+(function(){var box=$('#giftList');if(!box)return;
+  box.innerHTML=GIFTS.list.map(function(g){var its=g.items.map(function(k){return SFX[k]}).filter(Boolean);
+    return '<div class="gift"><span class="g-from">от '+rub(g.from)+'</span><div class="g-ph">'+its.map(function(it){return it.img?'<img src="'+it.img+'" alt="" loading="lazy">':''}).join('')+'</div><b>'+esc(g.title)+'</b><span class="g-save">в подарок · выгода '+rub(giftVal(g))+'</span>'+(REVIEW?'<em class="prop mini">заглушка</em>':'')+'</div>'}).join('');
+  var pr=document.createElement('div');pr.id='giftProg';pr.className='gift-prog';box.parentNode.insertBefore(pr,box.nextSibling);
+})();
+
+/* ===== Плитки разделов «от N ₽» ===== */
+(function(){var box=$('#catTiles');if(!box)return;
+  var SHORT={'cat-meat':'Шашлык','cat-bird':'Птица','cat-fish':'Рыба','cat-kitchen':'Кавказская кухня','cat-shaurma':'Шаурма','cat-sides':'Гарниры и салаты','cat-drinks':'Хлеб, соусы, напитки','cat-raw':'Маринованное мясо'};
+  var PIC={'cat-meat':'shashlyik-iz-svininyi-sheykalopatka','cat-bird':'shashlyik-iz-kurinogo-bedra','cat-fish':'forel','cat-kitchen':'khinkali-5-sht','cat-shaurma':'shaurma-s-kuritsey-i-fri','cat-sides':'kartofel-na-mangale','cat-drinks':'limonad-natakhtari-tarkhun'};
+  function low(it){return isKg(it)?priceAt(it,defKg(it)):Math.min.apply(null,it.v.map(function(x){return x[1]}))}
+  var T=[['sets','Сеты на компанию',IMG[(SETIMG['s-4']||[])[0]],Math.min.apply(null,D.sets.map(packPrice))],
+         ['combos','Комбо на одного',IMG[(SETIMG['c-champ']||[])[0]],Math.min.apply(null,D.combos.map(packPrice))]];
+  GROUPS.forEach(function(g){var arr=[];g[2].forEach(function(c){arr=arr.concat(byCat[c]||[])});if(!arr.length)return;
+    var pic=(SFX[PIC[g[0]]]&&SFX[PIC[g[0]]].img)||((arr.filter(function(i){return i.img})[0])||{}).img||'';
+    T.push([g[0],SHORT[g[0]]||g[1],pic,Math.min.apply(null,arr.map(low))])});
+  box.innerHTML=T.map(function(t){return '<a class="tile" href="#'+t[0]+'">'+(t[2]?'<img src="'+t[2]+'" alt="" loading="lazy">':'<i></i>')+'<span><b>'+esc(t[1])+'</b><small>от '+rub(t[3])+'</small></span></a>'}).join('');
+})();
+
+/* ===== Карточка блюда во всплывающем окне со своей ссылкой #p/<id> ===== */
+var POP={id:null,kg:0,vi:0,q:1,pushed:false,focus:''};
+var WITH=['sous-shashlyichnyiy','sous-chesnochnyiy','lavash','lepeshka','kokakola','limonad-natakhtari-tarkhun','akva-minerale-bez-gaza','limonad-natakhtari-grusha'];
+function popImgs(id){var it=ITEMS[id];return it?(it.img?[it.img]:[]):(SETIMG[id]||[]).map(function(k){return IMG[k]}).filter(Boolean)}
+function popPrice(){var it=ITEMS[POP.id];if(it)return isKg(it)?priceAt(it,POP.kg):it.v[POP.vi][1];return packPrice(PACKS[POP.id])}
+function popSync(){var p=$('#popP');if(p)p.textContent=rub(popPrice()*POP.q);var q=$('#popQ');if(q)q.textContent=POP.q;
+  var sel=$('#pop [data-pw]');if(sel)sel.value=String(POP.kg);
+  $$('#pop [data-pwk]').forEach(function(b){b.classList.toggle('on',+b.dataset.pwk===POP.kg)});
+  $$('#pop [data-pvi]').forEach(function(b){b.classList.toggle('on',+b.dataset.pvi===POP.vi)});
+  var u=$('#popUnit');if(u){var it=ITEMS[POP.id];u.textContent=(it?(isKg(it)?fmtKg(POP.kg):it.v[POP.vi][0]):PACKS[POP.id].who)+(POP.q>1?' × '+POP.q:'')}}
+function renderPop(id){
+  var it=ITEMS[id],pk=PACKS[id];if(!it&&!pk)return false;
+  POP.id=id;POP.q=1;POP.vi=0;POP.kg=it&&isKg(it)?defKg(it):0;
+  var card=$('#menuList .item[data-id="'+id+'"]')||$('.item[data-id="'+id+'"]');
+  if(card&&it&&isKg(it)&&card.dataset.kg)POP.kg=+card.dataset.kg;
+  if(card&&it&&!isKg(it)){var vs=$('[data-vsel]',card);if(vs)POP.vi=+vs.value}
+  var name=dispName(id,(it||pk).name),imgs=popImgs(id),st=stOf(id);
+  var h='<div class="pop-grid"><div class="pop-ph'+(imgs.length?'':' none')+'">'+(imgs.length?'<img id="popImg" src="'+imgs[0]+'" alt="'+esc(name)+'">':'<span>Фото будет</span>')+bdgHtml(badgesFor(id,pk||null))+'</div>'+
+    (imgs.length>1?'<div class="pop-th">'+imgs.map(function(u,i){return '<button type="button" data-pth="'+i+'"'+(i?'':' class="on"')+' aria-label="Фото '+(i+1)+'"><img src="'+u+'" alt=""></button>'}).join('')+'</div>':'')+
+    '<div class="pop-b"><h2 id="popTitle">'+esc(name)+'</h2>';
+  if(it&&name!==it.name)h+='<p class="pop-orig">В меню: '+esc(it.name)+'</p>';
+  if(it){
+    if(isKg(it)){
+      h+='<p class="pop-meta"><b>Цена за сырой вес</b> · готовый шашлык весит примерно на треть меньше</p>';
+      h+='<div class="pop-lab">Вес</div><div class="pw-chips">'+[0.5,1,1.5,2,3].map(function(k){return '<button type="button" data-pwk="'+k+'">'+fmtKg(k)+'</button>'}).join('')+'</div>';
+      h+='<div class="wsel pw"><button type="button" class="wbtn" data-pws="-0.5" aria-label="Меньше">−</button><select class="wdd" data-pw aria-label="Вес">'+kgList().map(function(k){return '<option value="'+k+'">'+fmtKg(k)+'</option>'}).join('')+'</select><button type="button" class="wbtn" data-pws="0.5" aria-label="Больше">+</button></div>';
+    }else if(it.v.length>1){
+      h+='<div class="pop-lab">Выберите</div><div class="pw-chips">'+it.v.map(function(x,k){return '<button type="button" data-pvi="'+k+'">'+esc(x[0])+' · '+rub(x[1])+'</button>'}).join('')+'</div>';
+    }
+    if(it.desc)h+='<p class="pop-desc">'+esc(it.desc)+'</p>';
+  }else{
+    h+='<p class="pop-meta">'+esc(pk.who)+(pk.meat?' · мяса '+String(pk.meat).replace('.',',')+' кг (сырой вес)':'')+'</p>';
+    h+='<ul class="comp">'+pk.lines.map(function(l){return '<li><span>'+esc(l.t)+(l.q>1&&!/× /.test(l.t)&&!/ [0-9,]+ кг$/.test(l.t)?' × '+l.q:'')+'</span><span>'+rub(l.sum)+'</span></li>'}).join('')+'</ul>';
+    if(packOld(pk)>packPrice(pk))h+='<p class="pop-old"><s>'+(id===WEEK.id?'обычно ':'по меню ')+rub(packOld(pk))+'</s> <span class="save">выгода '+rub(packOld(pk)-packPrice(pk))+'</span>'+(REVIEW?' <em class="prop mini">предл.</em>':'')+'</p>';
+  }
+  h+='<div class="pop-buy"><div class="pop-sum"><b id="popP"></b><small id="popUnit"></small></div><div class="qty"><button type="button" data-pq="-1" aria-label="Меньше">−</button><span id="popQ">1</span><button type="button" data-pq="1" aria-label="Больше">+</button></div><button type="button" class="btn btn-red pop-add" id="popAdd">'+CART_ICO+' В корзину</button></div>';
+  if(st)h+='<details class="pop-st" id="popSt"'+(POP.focus==='story'?' open':'')+'><summary>История блюда</summary><p>'+esc(st.story)+'</p>'+(REVIEW?'<p><em class="prop">'+ST_LABEL+'</em></p>':'')+'</details>';
+  h+='</div></div>';
+  var w=WITH.map(function(k){return SFX[k]}).filter(function(x){return x&&x.id!==id}).slice(0,7);
+  h+='<div class="pop-with"><h3>К шашлыку берут</h3><div class="with">'+w.map(function(x){return '<div class="w-it">'+(x.img?'<img src="'+x.img+'" alt="" loading="lazy">':'')+'<b>'+esc(dispName(x.id,x.name))+'</b><small>'+esc(x.v[0][0])+'</small><div class="w-row"><span>'+rub(x.v[0][1])+'</span><button type="button" class="plus" data-wadd="'+x.id+'" aria-label="Добавить '+esc(x.name)+'">'+CART_ICO+'</button></div></div>'}).join('')+'</div></div>';
+  $('#popIn').innerHTML=h;popSync();
+  $('#pop').hidden=false;$('#popBg').hidden=false;document.documentElement.classList.add('pop-open');
+  $('#pop').scrollTop=0;$('#popIn').scrollTop=0;
+  if(POP.focus==='story'){var se=$('#popSt');if(se)setTimeout(function(){se.scrollIntoView({block:'start'})},40)}
+  return true}
+function hidePop(){var p=$('#pop');if(!p||p.hidden)return;p.hidden=true;$('#popBg').hidden=true;document.documentElement.classList.remove('pop-open');POP.pushed=false;POP.id=null}
+function openPop(id,focus){if(!ITEMS[id]&&!PACKS[id])return;POP.focus=focus||'';var h='#p/'+id;
+  if(location.hash===h){renderPop(id);return}
+  POP.pushed=true;location.hash=h}
+function closePop(){if(POP.pushed){POP.pushed=false;history.back();setTimeout(hidePop,350)}else{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}hidePop()}}
+function route(){var m=location.hash.match(/^#p\/(.+)$/);if(m){var ok=renderPop(decodeURIComponent(m[1]));if(!ok)hidePop()}else hidePop()}
+window.addEventListener('hashchange',route);
+$('#popX').addEventListener('click',closePop);$('#popBg').addEventListener('click',closePop);
+$('#pop').addEventListener('click',function(e){var t=e.target,it=ITEMS[POP.id],b;
+  if((b=t.closest('[data-pwk]'))){POP.kg=+b.dataset.pwk;popSync();return}
+  if((b=t.closest('[data-pws]'))){POP.kg=Math.min(10,Math.max(0.5,Math.round((POP.kg+(+b.dataset.pws))*10)/10));popSync();return}
+  if((b=t.closest('[data-pvi]'))){POP.vi=+b.dataset.pvi;popSync();return}
+  if((b=t.closest('[data-pq]'))){POP.q=Math.max(1,Math.min(20,POP.q+(+b.dataset.pq)));popSync();return}
+  if((b=t.closest('[data-pth]'))){var u=popImgs(POP.id)[+b.dataset.pth];if(u)$('#popImg').src=u;$$('#pop [data-pth]').forEach(function(x){x.classList.toggle('on',x===b)});return}
+  if((b=t.closest('[data-wadd]'))){var w=ITEMS[b.dataset.wadd];add({key:w.id+'|0',name:dispName(w.id,w.name),sub:w.v[0][0],price:w.v[0][1],img:w.img});tick(b);return}
+  if(t.closest('#popAdd')){var btn=t.closest('#popAdd');
+    if(it){var st=isKg(it)?{key:it.id+'|kg:'+POP.kg,sub:fmtKg(POP.kg),price:priceAt(it,POP.kg)}:{key:it.id+'|'+POP.vi,sub:it.v[POP.vi][0],price:it.v[POP.vi][1]};addItem(it,st,null,POP.q)}
+    else addPack(PACKS[POP.id],null,POP.q);
+    btn.classList.add('ok');btn.innerHTML='✓ Добавлено';setTimeout(function(){btn.classList.remove('ok');btn.innerHTML=CART_ICO+' В корзину'},900);return}
+});
+$('#pop').addEventListener('change',function(e){var sel=e.target.closest('[data-pw]');if(sel){POP.kg=+sel.value;popSync()}});
+route();
 
 render();
 })();

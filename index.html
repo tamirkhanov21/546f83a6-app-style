@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Чемпион мира по шашлыкам — предпросмотр вёрстки</title>
-<meta name="description" content="Предпросмотр новой сетки карточек. Основной сайт не менялся.">
+<meta name="description" content="Предпросмотр нового дизайна. Основной сайт не менялся.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="https://tamirkhanov21.github.io/546f83a6-app-style/">
 <meta name="theme-color" content="#C90016">
@@ -12,10 +12,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/Manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body class="app-style">
-<p class="preview-note">Предпросмотр новой сетки карточек. Основной сайт не менялся.</p>
+<p class="preview-note">Предпросмотр нового дизайна. Основной сайт не менялся.</p>
 
 
 <header class="top" id="top">
@@ -33,22 +33,38 @@
 </div>
 
 <main>
-<section class="hero">
-  <div class="hero-in">
-    <div class="hero-top">
-      <img class="hero-logo" src="img/logo-480.webp" width="96" height="96" alt="Логотип «Чемпион мира по шашлыкам»">
-      <div>
-        <h1>Шашлык на&nbsp;углях с&nbsp;доставкой</h1>
-        <p class="lead">Мытищи, Королёв, Москва. Жарим после заказа.</p>
-        <a class="rate" href="https://yandex.ru/maps/org/16133549267/" target="_blank" rel="noopener">★ 4,3 · 269 оценок на Яндекс Картах</a>
+<section class="hx" id="home">
+  <div class="hx-in">
+    <div class="hx-pic">
+      <picture>
+        <source media="(min-width:900px)" srcset="img/hero-grill.webp">
+        <img src="img/hero-grill-m.webp" width="960" height="720" alt="Шашлык на углях на мангале, дым и огонь" fetchpriority="high">
+      </picture>
+      <a class="hx-rate" href="https://yandex.ru/maps/org/16133549267/" target="_blank" rel="noopener"><b>★ 4,3</b> 269 оценок на Яндекс Картах</a>
+    </div>
+    <div class="hx-txt">
+      <div class="hx-brand"><img src="img/logo-480.webp" width="56" height="56" alt=""><span>Чемпион мира<br>по шашлыкам</span></div>
+      <h1>Шашлык на&nbsp;углях с&nbsp;доставкой</h1>
+      <p class="hx-lead">Готовим на кухне в&nbsp;Мытищах, ул.&nbsp;Белобородова, вл.&nbsp;2Б. Жарим после заказа и&nbsp;везём по&nbsp;Мытищам, Королёву и&nbsp;Москве.</p>
+      <a class="btn btn-red hx-cta" href="#menu" id="heroOrder">Заказать шашлык</a>
+      <a class="hx-offer" href="#promo"><b>−10%</b> на первый заказ от&nbsp;2&nbsp;000&nbsp;₽</a>
+      <div class="hx-zone">
+        <label class="zone-pick"><span>Куда доставить</span><select id="zoneHero" aria-label="Куда доставить — зона доставки"></select></label>
+        <p class="zone-info" id="zoneInfo"></p>
       </div>
     </div>
-    <a class="offer" href="#promo"><b>−10%</b> на первый заказ от&nbsp;2&nbsp;000&nbsp;₽</a>
-    <label class="zone-pick"><select id="zoneHero" aria-label="Куда доставить — зона доставки"></select></label>
-    <p class="zone-info" id="zoneInfo"></p>
-    <a class="btn btn-red w100" href="#hits" id="heroOrder">Заказать</a>
   </div>
 </section>
+
+<section class="gifts" id="gifts" aria-labelledby="giftsH">
+  <div class="gifts-in">
+    <h2 id="giftsH">Подарки к заказу <small>Больше заказ — больше подарков. Не проценты, а&nbsp;еда к&nbsp;шашлыку.</small></h2>
+    <div class="gift-row" id="giftList"></div>
+    <p class="gift-note"><em class="prop" data-rk="gift"></em></p>
+  </div>
+</section>
+<section class="promo-row" id="promo" aria-label="Акции"><div class="hscroll" id="promoList"></div></section>
+
 
 
 
@@ -77,7 +93,6 @@
 
 <div class="notice need" role="note"><i aria-hidden="true">i</i><p>Приём заказов не позднее 21:30. Время приготовления и доставки с пятницы по воскресенье и в праздничные дни может быть увеличено. <i class="need-b" data-rk="n"></i></p></div>
 
-<section class="promo-row" id="promo" aria-label="Акции"><div class="hscroll" id="promoList"></div></section>
 
 <section class="blk" id="sets">
   <h2>Сеты на компанию <small>всё посчитано, дешевле, чем по отдельности</small></h2>
@@ -90,6 +105,9 @@
 </section>
 
 <section class="blk" id="menu">
+  <h2 class="menu-h">Меню <small>выберите раздел</small></h2>
+  <div class="tiles" id="catTiles"></div>
+  <div class="raw-plate" role="note"><b>Цена за сырой вес</b><span>Готовый шашлык весит примерно на треть меньше. Вес выбираете сами — от&nbsp;0,5&nbsp;кг, шаг 0,5&nbsp;кг.</span></div>
   <div id="menuList"></div>
 </section>
 
@@ -284,6 +302,7 @@
   <div id="thanks" class="thanks" hidden></div>
   <p class="cart-note need">Приём заказов до 21:30 · в Пт–Вс и праздники доставка может занять больше времени <i class="need-b" data-rk="n"></i></p>
   <div id="cartItems"></div>
+  <div id="giftBox" class="giftbox" hidden></div>
   <div id="upsell" class="upsell" hidden></div>
   <form id="orderForm" autocomplete="on">
     <div class="seg seg2" id="modeSeg"><button type="button" data-mode="delivery" class="on">Доставка</button><button type="button" data-mode="pickup">Самовывоз −10%</button></div>
@@ -320,7 +339,12 @@
   <div class="sheet-h"><h2 id="storyTitle">Блюдо</h2><button class="x" data-close-story aria-label="Закрыть">✕</button></div>
   <div id="storyBody"></div>
 </aside>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="pop-bg" id="popBg" hidden></div>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popTitle" hidden>
+  <button class="x pop-x" type="button" id="popX" aria-label="Закрыть">✕</button>
+  <div class="pop-in" id="popIn"></div>
+</div>
 
 
 <nav class="appnav" id="appnav" aria-label="Навигация">
@@ -328,11 +352,11 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 3 11h2v9h6v-6h2v6h6v-9h2L12 3.2z"/></svg>
     Главная
   </a>
-  <a href="#hits" data-nav="menu">
+  <a href="#menu" data-nav="menu">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
     Меню
   </a>
-  <a href="#promo" data-nav="promo">
+  <a href="#gifts" data-nav="promo">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.8 3.2 20.8 11l-9 9-8-8 9-8.8M14.5 8A1.5 1.5 0 1 0 14.5 11 1.5 1.5 0 0 0 14.5 8zM9.5 13A1.5 1.5 0 1 0 9.5 16 1.5 1.5 0 0 0 9.5 13z"/></svg>
     Акции
   </a>
@@ -351,6 +375,6 @@
 
 <script src="data.js?v=14"></script>
 <script src="stories.js?v=12"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
