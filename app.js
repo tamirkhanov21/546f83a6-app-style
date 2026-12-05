@@ -2,8 +2,46 @@
 (function(){
 'use strict';
 var REVIEW=/(?:^|[?&])review=1(?:&|$)/.test(location.search);
-if(REVIEW){document.body.classList.add('review');var rb=document.getElementById('revbar');if(rb)rb.hidden=false;var syncRevH=function(){if(rb)document.documentElement.style.setProperty('--revh',rb.offsetHeight+'px')};syncRevH();window.addEventListener('resize',syncRevH)}
 function legalHref(href){return REVIEW && href.indexOf('legal/')===0 ? href+(href.indexOf('?')>=0?'&':'?')+'review=1' : href}
+if(REVIEW){
+  var revMount=document.createElement('div');
+  revMount.innerHTML='<div class="revbar" id="revbar"><div class="revbar-in"><b>Версия для Каринэ</b><span>Здесь видно, что уже готово, а что нужно одобрить.</span><button type="button" class="btn-rev" id="revOpen">Что одобрить</button><a class="rev-guest" href="./">Как увидит гость</a></div></div>'+
+  '<aside class="sheet" id="revSheet" aria-hidden="true"><div class="sheet-h"><h2>Что согласовать с Каринэ</h2><button class="x" data-close-rev aria-label="Закрыть">✕</button></div><div class="rev-body">'+
+  '<p class="rev-lead">Это служебная версия сайта. Обычный гость эти пометки не видит. На странице всё неподтверждённое отмечено значком «на одобрение».</p>'+
+  '<h3>Уже готово</h3><ul>'+
+  '<li>Фото блюд и цены из действующего меню (вес 0,5 / 1 / 1,5 кг — как сейчас).</li>'+
+  '<li>Логотип — тот же зарегистрированный знак, без перерисовки.</li>'+
+  '<li>Адрес кухни: Мытищи, ул. Белобородова, вл. 2Б.</li>'+
+  '<li>Телефоны и почта с текущего сайта — проверьте, что они рабочие.</li>'+
+  '<li>Оценка 4,3★ и 269 отзывов карточки «Гюх-бар» на Яндекс Картах.</li>'+
+  '<li>Скидка −10% на первый заказ от 1 000 ₽ — как на текущем сайте.</li>'+
+  '<li>Бейджи с текущего сайта: «Хит» у долмы, «Веган» у постной долмы, «на 4 / 6 персон» у комбо Цыпа, XL и XXL.</li>'+
+  '<li>Заказ без регистрации, выбор веса, сеты, банкет и корзина с доставкой до оплаты.</li>'+
+  '</ul><h3>Нужно ваше «да» или данные</h3><ol>'+
+  '<li>Юрлицо: ООО «ГЮХ» или уже ИП? Реквизиты и адрес в Пирогово.</li>'+
+  '<li>Тексты оферты, пользовательского соглашения, политики и согласия на ПД — сейчас заглушки.</li>'+
+  '<li>Часы работы и текст «приём заказов не позднее 21:30».</li>'+
+  '<li>Зоны доставки: цена, минимум и время (это предложение).</li>'+
+  '<li>Сеты, комбо и банкет: составы и цены, посчитанные из меню.</li>'+
+  '<li>Акции, кроме первой скидки −10%: именинникам, самовывоз −10%, сет недели, обед в будни, «Кубок чемпиона», промокод ПОДПИСКА −5%.</li>'+
+  '<li>Истории блюд и вторые имена вроде «Хинкали Софии» — 79 черновиков.</li>'+
+  '<li>Бейджи «Хит / Выбор дня / Новинка / Острое», которые мы расставили без данных продаж.</li>'+
+  '<li>Рабочие номера WhatsApp и Telegram для заказов (сейчас заглушки).</li>'+
+  '<li>Ссылки на группу VK, канал Telegram и канал MAX.</li>'+
+  '<li>Приложения: ссылка RuStore с текущего сайта — подтвердить; App Store, Google Play и AppGallery — прислать, если они живые.</li>'+
+  '<li>Онлайн-оплата картой и СБП — нужен доступ к банку. Пока в заказе: наличные или карта курьеру.</li>'+
+  '<li>Можно ли показывать отзывы с текущего сайта (имена и даты).</li>'+
+  '</ol></div></aside>';
+  while(revMount.firstChild) document.body.insertBefore(revMount.firstChild, document.body.firstChild);
+  document.body.classList.add('review');
+  var RK={p:'предложение',c:'уточнить',pk:' — предложение, уточнить у Каринэ',rv:'с текущего сайта — подтвердить у Каринэ',soc:'ссылки — заглушки, уточнить у Каринэ',soc2:'ссылки на VK, Telegram и MAX — заглушки',wa:'номера WhatsApp и Telegram для заказов — заглушки',sl:'ссылки — заглушки',n:'на одобрение',ap:'ссылки приложений — подтвердить',lg:'страницы-заглушки, подготовить текст',ip:'уточнить у Каринэ: ООО или ИП',pay:'нужен доступ / на одобрение',code:'промокод ПОДПИСКА −5% от 1 500 ₽ — предложение'};
+  var ROK={faq1:' Все цифры — предложение, их подтвердит Каринэ.',faq2:'Это предложение, ',pay:'Онлайн-оплата и СБП — после подключения банка. ',apps:'Ссылки App Store, Google Play и AppGallery добавим, когда подтвердим, что они живые.'};
+  document.querySelectorAll('[data-rk]').forEach(function(el){var v=RK[el.getAttribute('data-rk')];if(v)el.textContent=v});
+  document.querySelectorAll('[data-rok]').forEach(function(el){var v=ROK[el.getAttribute('data-rok')];if(v)el.textContent=v});
+  var rb=document.getElementById('revbar');
+  var syncRevH=function(){if(rb)document.documentElement.style.setProperty('--revh',rb.offsetHeight+'px')};
+  syncRevH();window.addEventListener('resize',syncRevH);
+}
 
 /* ===== НАСТРОЙКИ (заменить перед запуском) ===== */
 var CONFIG={
@@ -26,7 +64,7 @@ function zone(){return ZONES.filter(function(z){return z.id===zoneId})[0]||ZONES
 var D=window.DATA, $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var rub=function(n){return Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ')+' ₽'};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var PROP='<em class="prop">предложение</em>';
+var PROP=REVIEW?'<em class="prop">предложение</em>':'';
 var IMG={}; D.items.forEach(function(i){IMG[i.id]=i.img});
 var SETIMG={
  'c-champ':['shashlyik__shashlyik-iz-svininyi-sheykalopatka','ovoschi-na-mangale__kartofel-na-mangale','napitki__limonad-natakhtari-tarkhun'],
@@ -176,7 +214,7 @@ document.addEventListener('change',function(e){
  var sel=e.target.closest('[data-w]');if(sel){setKg(sel.closest('.item'),+sel.value);return}
  var vs=e.target.closest('[data-vsel]');if(vs){var card=vs.closest('.item'),it=ITEMS[card.dataset.id];$('.p',card).textContent=rub(it.v[+vs.value][1])}
 });
-var PROP_FULL='<em class="prop">предложение, согласовать с Каринэ</em>';
+var PROP_FULL=REVIEW?'<em class="prop">предложение, согласовать с Каринэ</em>':'';
 
 /* ===== Банкет ===== */
 $('#bqList').innerHTML=D.banquet.map(function(b){
@@ -196,7 +234,7 @@ $('#bqSend').addEventListener('click',function(){var r=calc();openLink(waUrl('З
 /* ===== Соцсети (заглушки) ===== */
 var SOC=[['ВКонтакте','VK'],['Telegram-канал','Telegram'],['MAX-канал','MAX']];
 $$('[data-soc-list]').forEach(function(box){box.innerHTML=SOC.map(function(s){return '<a href="#" class="soc" data-ph="'+s[0]+'">'+s[1]+'</a>'}).join('')});
-document.addEventListener('click',function(e){var a=e.target.closest('[data-ph]');if(!a)return;e.preventDefault();toast(a.dataset.ph+': ссылка появится после создания страницы (заглушка)')});
+document.addEventListener('click',function(e){var a=e.target.closest('[data-ph]');if(!a)return;e.preventDefault();toast(a.dataset.ph+(REVIEW?': ссылка появится после создания страницы (заглушка)':': ссылка скоро появится'))});
 $('#socBtn').addEventListener('click',function(){var p=$('#socPop');p.hidden=!p.hidden;if(!p.hidden)p.style.top=Math.round($('#top').getBoundingClientRect().bottom+6)+'px';this.setAttribute('aria-expanded',String(!p.hidden))});
 window.addEventListener('scroll',function(){var p=$('#socPop');if(!p.hidden){p.hidden=true;$('#socBtn').setAttribute('aria-expanded','false')}},{passive:true});
 document.addEventListener('click',function(e){var p=$('#socPop');if(!p.hidden&&!e.target.closest('#socPop')&&!e.target.closest('#socBtn')){p.hidden=true;$('#socBtn').setAttribute('aria-expanded','false')}});
@@ -230,7 +268,7 @@ function renderUpsell(){
 }
 function zoneLine(){var z=zone();
  if(z.ask)return 'Стоимость и время назовём по адресу.';
- return 'Доставка '+rub(z.fee)+' · бесплатно от '+rub(z.free)+' · '+z.time+(z.min?' · минимум '+rub(z.min):'')+' <em class="prop mini">предл.</em>'}
+ return 'Доставка '+rub(z.fee)+' · бесплатно от '+rub(z.free)+' · '+z.time+(z.min?' · минимум '+rub(z.min):'')+(REVIEW?' <em class="prop mini">предл.</em>':'')}
 function render(){var n=cart.reduce(function(a,c){return a+c.q},0),s=sums();
  $('#cartSum').textContent=rub(s.sub);var cc=$('#cartCount');cc.textContent=n||'';if(n)cc.removeAttribute('data-z');else cc.setAttribute('data-z','');
  $('#barSum').textContent=rub(s.total);$('#barCnt').textContent=n?n+' поз. · ':'';
@@ -253,7 +291,7 @@ function render(){var n=cart.reduce(function(a,c){return a+c.q},0),s=sums();
    t+='<div><span>'+(s.delLabel||'Доставка')+'</span><span>'+dv+'</span></div>';
    if(s.hint)t+='<span class="hint">'+s.hint+'</span>';
    if(s.need)t+='<span class="hint warn">Минимум заказа в этой зоне: '+rub(s.need)+'. Добавьте ещё '+rub(s.need-s.pay)+'.</span>';
-   t+='<span class="hint">Цены зон — предложение, уточнить у Каринэ.</span>';
+   if(REVIEW)t+='<span class="hint">Цены зон — предложение, уточнить у Каринэ.</span>';
  }
  t+='<div class="t"><span>Итого</span><span>'+(s.ask&&s.sub?rub(s.total)+' + доставка':'')+(s.ask&&s.sub?'':rub(s.total))+'</span></div>';$('#totals').innerHTML=t;
  $('#zoneInfo').innerHTML=zoneLine();
@@ -264,7 +302,7 @@ $('#modeSeg').addEventListener('click',function(e){var b=e.target.closest('[data
 $('[name=first]').addEventListener('change',render);
 function applyCode(){var v=$('#codeIn').value.trim().toUpperCase(),m=$('#codeMsg');
  if(!v){codeOk=false;m.innerHTML='';render();return}
- if(v===CODE.name){codeOk=true;var sub=sums().sub;m.innerHTML=sub>=CODE.min?'Промокод применён: −5%. <em class="prop">предложение</em>':'Промокод ПОДПИСКА действует от '+rub(CODE.min)+'. <em class="prop">предложение</em>'}
+ if(v===CODE.name){codeOk=true;var sub=sums().sub;m.innerHTML=(sub>=CODE.min?'Промокод применён: −5%. ':'Промокод ПОДПИСКА действует от '+rub(CODE.min)+'. ')+PROP}
  else{codeOk=false;m.textContent='Такого промокода нет'}
  render()}
 $('#codeBtn').addEventListener('click',applyCode);
@@ -292,7 +330,7 @@ function openDetail(id,focus){
     h+='<ul class="comp">'+pack.lines.map(function(l){return '<li><span>'+esc(l.t)+(l.q>1&&!/× /.test(l.t)&&!/ [0-9,]+ кг$/.test(l.t)?' × '+l.q:'')+'</span><span>'+rub(l.sum)+'</span></li>'}).join('')+'</ul>';
     h+='<p class="st-pr">'+(packOld(pack)>packPrice(pack)?'<s>'+(id===WEEK.id?'обычно ':'по меню ')+rub(packOld(pack))+'</s> ':'')+'<b>'+rub(packPrice(pack))+'</b>'+(packOld(pack)>packPrice(pack)?' <span class="save">выгода '+rub(packOld(pack)-packPrice(pack))+'</span>':'')+'</p><p>'+PROP_FULL+'</p>';
   }
-  if(s)h+='<div id="stSec"><h3 class="st-h">История</h3><p class="st-full">'+esc(s.story)+'</p><p><em class="prop">'+ST_LABEL+'</em></p></div>';
+  if(s)h+='<div id="stSec"><h3 class="st-h">История</h3><p class="st-full">'+esc(s.story)+'</p>'+(REVIEW?'<p><em class="prop">'+ST_LABEL+'</em></p>':'')+'</div>';
   h+='<button class="btn btn-red w100" data-add-id="'+id+'">В корзину</button>';
   openInfo(name,h);
   if(focus==='story'){var el=$('#stSec');if(el)setTimeout(function(){$('#story').scrollTop=el.offsetTop-60},30)}
@@ -322,7 +360,7 @@ function valid(){var f=$('#orderForm');if(!cart.length){toast('Добавьте 
  if(mode==='delivery'&&!f.addr.value.trim()){toast('Укажите адрес доставки');return false}
  var s=sums();if(mode==='delivery'&&s.need){toast('В этой зоне минимум заказа '+rub(s.need));return false}return true}
 function showThanks(via){var b=$('#thanks');
- b.innerHTML='<b>Заказ открыт в '+via+'</b><p>Нажмите «Отправить» в чате — администратор подтвердит время и перезвонит.</p><p class="th-sub">Хотите −5% на следующий заказ? Подпишитесь на нас и введите промокод <b>'+CODE.name+'</b>. <em class="prop">предложение</em></p><div class="soc-links">'+SOC.map(function(s){return '<a href="#" class="soc" data-ph="'+s[0]+'">'+s[1]+'</a>'}).join('')+'</div><button type="button" class="th-clear" id="thClear">Очистить корзину</button>';
+ b.innerHTML='<b>Заказ открыт в '+via+'</b><p>Нажмите «Отправить» в чате — администратор подтвердит время и перезвонит.</p><p class="th-sub">Хотите −5% на следующий заказ? Подпишитесь на нас и введите промокод <b>'+CODE.name+'</b>. '+PROP+'</p><div class="soc-links">'+SOC.map(function(s){return '<a href="#" class="soc" data-ph="'+s[0]+'">'+s[1]+'</a>'}).join('')+'</div><button type="button" class="th-clear" id="thClear">Очистить корзину</button>';
  b.hidden=false;$('#cart').scrollTop=0;
  $('#thClear').addEventListener('click',function(){cart=[];save();b.hidden=true;render()})}
 $('#orderForm').addEventListener('submit',function(e){e.preventDefault();if(valid()){openLink(waUrl(orderText()));showThanks('WhatsApp')}});

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
 <title>Пользовательское соглашение — Чемпион мира по шашлыкам</title>
+<link rel="canonical" href="https://xn----8sbnaoadlejenmm7a8f2ab2d.xn--p1ai/legal/terms.html">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="stylesheet" href="../fonts.css">
-<link rel="stylesheet" href="../style.css?v=10">
+<link rel="stylesheet" href="../style.css?v=12">
 </head>
 <body class="legal-page">
 <header class="top">
@@ -15,19 +15,21 @@
   <a class="btn btn-ghost" href="../index.html" style="min-height:40px;padding:0 14px;font-size:14px">К меню</a>
 </header>
 <main class="legal-wrap">
-<p class="need-b legal-draft">Текст-заглушка. Нужно подготовить и согласовать с Каринэ перед запуском.</p>
 <h1>Пользовательское соглашение</h1>
 
 <p>Пользовательское соглашение будет описывать правила пользования сайтом: что можно делать на витрине, как оформляется заказ, как обрабатываются обращения и какие ограничения действуют.</p>
 <p>Пока документ не утверждён, пользование сайтом означает только просмотр меню и отправку заявки на заказ в WhatsApp, Telegram или по телефону.</p>
 
-<p class="legal-upd">Черновик, 4 декабря 2026. Не является действующим документом, пока Каринэ его не утвердит.</p>
 </main>
 <footer class="foot foot-mini">
   <p>© 2026 Чемпион мира по шашлыкам</p>
   <p class="req"><a href="oferta.html">Оферта</a> · <a href="terms.html">Соглашение</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="consent.html">Согласие на ПД</a></p>
 </footer>
 <script>
-if(/(?:^|[?&])review=1(?:&|$)/.test(location.search)) document.body.classList.add('review');
+(function(){
+  if(!/(?:^|[?&])review=1(?:&|$)/.test(location.search)) return;
+  document.body.classList.add('review');
+  var s=document.createElement('script'); s.src='../review-legal.js'; document.body.appendChild(s);
+})();
 </script>
 </body></html>
