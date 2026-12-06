@@ -260,7 +260,7 @@ html{scroll-padding-top:112px}
 .item .ph img{object-fit:contain}
 .bdgs{position:absolute;left:6px;top:6px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;max-width:calc(100% - 12px)}
 .bdg{font:800 10.5px/1 Manrope;padding:4px 7px;border-radius:7px;color:#fff;background:var(--dark);white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.b-hit{background:#F26B1D}.b-day{background:var(--red)}.b-new{background:#2F6B3A}.b-hot{background:#B3261E}.b-veg{background:#7BAE2C}.b-pers{background:#8DC63F;color:#1c2e06}.b-tag{background:#2A2523}
+.b-hit{background:#F26B1D}.b-day{background:var(--red)}.b-new{background:#2F6B3A}.b-hot{background:#B3261E}.b-veg{background:#7BAE2C}.b-pers{background:#8DC63F;color:#1c2e06}.b-tag{background:#2A2523}.b-chicken{background:#C47A22}.b-lula{background:#6B3A2A}.b-pork{background:#7A3F38}.b-fri{background:#E8B84A;color:#2A1A08}
 .draft .bdg.q{outline:1.5px dashed #FFE27A;outline-offset:1px}
 .item-b{padding:8px 9px 10px;gap:5px}
 .item h4{font-size:14px;line-height:1.25;cursor:pointer}
