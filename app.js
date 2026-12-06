@@ -26,8 +26,8 @@ if(REVIEW){
   '<li>Акции, кроме первой скидки −10%: именинникам, самовывоз −10%, сет недели, обед в будни, «Кубок чемпиона», промокод ПОДПИСКА −5%.</li>'+
   '<li>Истории блюд и вторые имена вроде «Хинкали Софии» — 79 черновиков.</li>'+
   '<li>Бейджи «Хит / Выбор дня / Новинка / Острое», которые мы расставили без данных продаж.</li>'+
-  '<li>Рабочие номера WhatsApp и Telegram для заказов (сейчас заглушки).</li>'+
-  '<li>Ссылки на группу VK, канал Telegram и канал MAX.</li>'+
+  '<li>WhatsApp для заказов: +7 926 946-50-86. Telegram — бот @Champion_shashlyk_bot.</li>'+
+  '<li>Группа ВКонтакте: vk.ru/chempion_shashlyk. Канала MAX пока нет.</li>'+
   '<li>Приложения: ссылка RuStore с текущего сайта — подтвердить; App Store, Google Play и AppGallery — прислать, если они живые.</li>'+
   '<li>Онлайн-оплата картой и СБП — нужен доступ к банку. Пока в заказе: наличные или карта курьеру.</li>'+
   '<li>Можно ли показывать отзывы с текущего сайта (имена и даты).</li>'+
@@ -252,9 +252,8 @@ calc();
 $('#bqSend').addEventListener('click',function(){var r=calc();openLink(waUrl('Здравствуйте! Хочу заказать банкет.\nМеню: '+r.b.name+'\nГостей: '+r.g+'\nПредварительно: '+rub(r.t.price)+' × '+r.g+' = '+rub(r.t.price*r.g)+'\nДата и время: \nАдрес / самовывоз: '))});
 
 /* ===== Соцсети (заглушки) ===== */
-var SOC=[['ВКонтакте','VK'],['Telegram-канал','Telegram'],['MAX-канал','MAX']];
-$$('[data-soc-list]').forEach(function(box){box.innerHTML=SOC.map(function(s){return '<a href="#" class="soc" data-ph="'+s[0]+'">'+s[1]+'</a>'}).join('')});
-document.addEventListener('click',function(e){var a=e.target.closest('[data-ph]');if(!a)return;e.preventDefault();toast(a.dataset.ph+(REVIEW?': ссылка появится после создания страницы (заглушка)':': ссылка скоро появится'))});
+var SOC=[['ВКонтакте','VK','https://vk.ru/chempion_shashlyk'],['Telegram','Telegram','https://t.me/Champion_shashlyk_bot']];
+$$('[data-soc-list]').forEach(function(box){box.innerHTML=SOC.map(function(s){return '<a href="'+s[2]+'" class="soc" target="_blank" rel="noopener">'+s[1]+'</a>'}).join('')});
 $('#socBtn').addEventListener('click',function(){var p=$('#socPop');p.hidden=!p.hidden;if(!p.hidden)p.style.top=Math.round($('#top').getBoundingClientRect().bottom+6)+'px';this.setAttribute('aria-expanded',String(!p.hidden))});
 window.addEventListener('scroll',function(){var p=$('#socPop');if(!p.hidden){p.hidden=true;$('#socBtn').setAttribute('aria-expanded','false')}},{passive:true});
 document.addEventListener('click',function(e){var p=$('#socPop');if(!p.hidden&&!e.target.closest('#socPop')&&!e.target.closest('#socBtn')){p.hidden=true;$('#socBtn').setAttribute('aria-expanded','false')}});
@@ -414,7 +413,7 @@ function valid(){var f=$('#orderForm');if(!cart.length){toast('Добавьте 
  if(mode==='delivery'&&!f.addr.value.trim()){toast('Укажите адрес доставки');return false}
  var s=sums();if(mode==='delivery'&&s.need){toast('В этой зоне минимум заказа '+rub(s.need));return false}return true}
 function showThanks(via){var b=$('#thanks');
- b.innerHTML='<b>Заказ открыт в '+via+'</b><p>Нажмите «Отправить» в чате — администратор подтвердит время и перезвонит.</p><p class="th-sub">Хотите −5% на следующий заказ? Подпишитесь на нас и введите промокод <b>'+CODE.name+'</b>. '+PROP+'</p><div class="soc-links">'+SOC.map(function(s){return '<a href="#" class="soc" data-ph="'+s[0]+'">'+s[1]+'</a>'}).join('')+'</div><button type="button" class="th-clear" id="thClear">Очистить корзину</button>';
+ b.innerHTML='<b>Заказ открыт в '+via+'</b><p>Нажмите «Отправить» в чате — администратор подтвердит время и перезвонит.</p><p class="th-sub">Хотите −5% на следующий заказ? Подпишитесь на нас и введите промокод <b>'+CODE.name+'</b>. '+PROP+'</p><div class="soc-links">'+SOC.map(function(s){return '<a href="'+s[2]+'" class="soc" target="_blank" rel="noopener">'+s[1]+'</a>'}).join('')+'</div><button type="button" class="th-clear" id="thClear">Очистить корзину</button>';
  b.hidden=false;$('#cart').scrollTop=0;
  $('#thClear').addEventListener('click',function(){cart=[];save();b.hidden=true;render()})}
 $('#orderForm').addEventListener('submit',function(e){e.preventDefault();if(valid()){openLink(waUrl(orderText()));showThanks('WhatsApp')}});

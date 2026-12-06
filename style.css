@@ -216,7 +216,7 @@ body{padding-bottom:104px}
 .soc-pop[hidden]{display:none}
 .soc-pop p{margin-top:8px}
 .soc-links{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px}
-.soc{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:20px;background:#F3EEE8;font-weight:800;font-size:14px;text-decoration:none;border:1px dashed #cdbfb2}
+.soc{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:20px;background:#F3EEE8;font-weight:800;font-size:14px;text-decoration:none;border:1px solid #cdbfb2}
 /* hero */
 .hero-in{max-width:640px;padding:12px 14px 14px;text-align:left}
 .hero-top{display:flex;gap:12px;align-items:center}
