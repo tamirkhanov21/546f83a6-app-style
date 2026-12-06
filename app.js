@@ -14,7 +14,7 @@ if(REVIEW){
   '<li>Адрес кухни: Мытищи, ул. Белобородова, вл. 2Б.</li>'+
   '<li>Телефоны и почта с текущего сайта — проверьте, что они рабочие.</li>'+
   '<li>Оценка 4,3★ и 269 отзывов карточки «Гюх-бар» на Яндекс Картах.</li>'+
-  '<li>Скидка −10% на первый заказ от 1 000 ₽ — как на текущем сайте.</li>'+
+  '<li>Скидка −10% на первый заказ от 2 000 ₽.</li>'+
   '<li>Бейджи с текущего сайта: «Хит» у долмы, «Веган» у постной долмы, «на 4 / 6 персон» у комбо Цыпа, XL и XXL.</li>'+
   '<li>Заказ без регистрации, выбор веса, сеты, банкет и корзина с доставкой до оплаты.</li>'+
   '</ul><h3>Нужно ваше «да» или данные</h3><ol>'+
@@ -48,7 +48,7 @@ var CONFIG={
   WA:'79269465086',            // WhatsApp для заказов (Каринэ)
   TG:'+79269465086',       // Telegram для заказов (по номеру Каринэ)
   PICKUP_OFF:0.10,             // предложение: самовывоз −10%
-  FIRST_OFF:0.10, FIRST_MIN:1000 // как на текущем сайте: −10% на первый заказ от 1 000 ₽
+  FIRST_OFF:0.10, FIRST_MIN:2000 // −10% на первый заказ, если сумма блюд от 2 000 ₽
 };
 /* Зоны доставки — предложение, уточнить у Каринэ. 500 ₽ в Мытищах — как на текущем сайте. */
 var ZONES=[
@@ -84,7 +84,7 @@ var WEEK={id:'s-2',price:1990}; // сет недели: предложение
 /* ===== Акции (баннеры) ===== */
 var nb=function(t){return t.replace(/(\d) (\d)/g,'$1\u00a0$2').replace(/ ₽/g,'\u00a0₽').replace(/ (кг|л)(?=[ .,]|$)/g,'\u00a0$1')};
 var PROMOS=[
- ['−10%','Первый заказ','от 1 000 ₽, без регистрации','Скидка 10% на первый заказ от 1 000 ₽. Без регистрации — отметьте галочку в корзине.',''],
+ ['−10%','Первый заказ','от 2 000 ₽, без регистрации','Скидка 10% на первый заказ от 2 000 ₽. Без регистрации — отметьте галочку в корзине.',''],
  ['−10%','Именинникам','3 дня до и после праздника','Скидка 10% за 3 дня до и 3 дня после дня рождения, при заказе от 2 000 ₽. Покажите документ курьеру.',PROP],
  ['−10%','Самовывоз','ул. Белобородова, Мытищи','Заберите заказ сами с ул. Белобородова — минус 10% от суммы.',PROP],
  ['1 990 ₽','Сет недели','«Ужин на двоих»','На этой неделе «Ужин на двоих» за 1 990 ₽ вместо 2 290 ₽. Каждую неделю — новый сет.',PROP],
@@ -248,7 +248,7 @@ function add(x){var f=cart.filter(function(c){return c.key===x.key})[0];if(f)f.q
 function sums(){var sub=cart.reduce(function(a,c){return a+c.price*c.q},0);var first=$('[name=first]').checked&&sub>=CONFIG.FIRST_MIN;
  var code=codeOk&&sub>=CODE.min;
  var off=0,why='';if(mode==='pickup'){off=CONFIG.PICKUP_OFF;why='Самовывоз −10%'}
- if(first&&CONFIG.FIRST_OFF>off){off=CONFIG.FIRST_OFF;why='Первый заказ −10%'}
+ if(first&&CONFIG.FIRST_OFF>off){off=CONFIG.FIRST_OFF;why='Скидка −10% на первый заказ (сумма блюд от 2 000 ₽)'}
  if(code&&CODE.off>off){off=CODE.off;why='Промокод '+CODE.name+' −5%'}
  var disc=Math.round(sub*off),pay=sub-disc,z=zone(),del=0,delLabel='',hint='',need=0,ask=false;
  if(mode==='delivery'&&sub>0){
@@ -286,6 +286,7 @@ function render(){var n=cart.reduce(function(a,c){return a+c.q},0),s=sums();
  renderUpsell();
  var t='<div><span>Блюда</span><span>'+rub(s.sub)+'</span></div>';
  if(s.disc)t+='<div><span>'+s.why+'</span><span>−'+rub(s.disc)+'</span></div>';
+ if(s.sub>0&&s.sub<CONFIG.FIRST_MIN)t+='<span class="hint">Скидка −10% на первый заказ — от '+rub(CONFIG.FIRST_MIN)+', осталось '+rub(CONFIG.FIRST_MIN-s.sub)+'</span>';
  if(mode==='delivery'){
    var dv=s.ask?'уточним':(s.sub?(s.del?rub(s.del):'бесплатно'):'—');
    t+='<div><span>'+(s.delLabel||'Доставка')+'</span><span>'+dv+'</span></div>';
