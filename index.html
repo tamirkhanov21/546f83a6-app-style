@@ -321,7 +321,7 @@
     <div class="promo-in"><input name="code" id="codeIn" placeholder="Промокод" autocomplete="off" autocapitalize="characters" aria-label="Промокод"><button type="button" id="codeBtn">Применить</button></div>
     <p class="fine" id="codeMsg"><em class="prop" data-rk="code"></em></p>
         </details>
-    <label class="cb"><input type="checkbox" name="first"> Первый заказ (−10% от 2 000 ₽)</label>
+    <label class="cb"><input type="checkbox" name="first"> Первый заказ (−10% от <span data-first-min>2 000 ₽</span>)</label>
     <fieldset class="pay" id="payBox">
       <legend>Оплата</legend>
       <label class="pay-i"><input type="radio" name="pay" value="cash" checked> Наличными курьеру</label>
@@ -377,6 +377,6 @@
 
 <script src="data.js?v=14"></script>
 <script src="stories.js?v=12"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

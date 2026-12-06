@@ -47,6 +47,7 @@ if(REVIEW){
 var CONFIG={
   WA:'79269465086',            // WhatsApp для заказов (Каринэ)
   TG:'Champion_shashlyk_bot', // Telegram-бот для заказов
+  ORDER_API:'https://xn----7sbc2a2amqc.xn--p1ai/api/shashlik/order',
   PICKUP_OFF:0.10,             // предложение: самовывоз −10%
   FIRST_OFF:0.10, FIRST_MIN:2000 // −10% на первый заказ, если сумма блюд от 2 000 ₽
 };
@@ -75,6 +76,12 @@ var zoneId='myt';
 function zone(){return ZONES.filter(function(z){return z.id===zoneId})[0]||ZONES[0]}
 var D=window.DATA, $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var rub=function(n){return Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ')+' ₽'};
+function firstMinRub(){return rub(CONFIG.FIRST_MIN)}
+function paintFirstMin(){
+  $$('.offer, .hx-offer').forEach(function(el){el.innerHTML='<b>−10%</b> на первый заказ от&nbsp;'+firstMinRub()});
+  $$('[data-first-min]').forEach(function(el){el.textContent=firstMinRub()});
+}
+paintFirstMin();
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var PROP=REVIEW?'<em class="prop">предложение</em>':'';
 var IMG={}; D.items.forEach(function(i){IMG[i.id]=i.img});
@@ -96,7 +103,7 @@ var WEEK={id:'s-2',price:1990}; // сет недели: предложение
 /* ===== Акции (баннеры) ===== */
 var nb=function(t){return t.replace(/(\d) (\d)/g,'$1\u00a0$2').replace(/ ₽/g,'\u00a0₽').replace(/ (кг|л)(?=[ .,]|$)/g,'\u00a0$1')};
 var PROMOS=[
- ['−10%','Первый заказ','от 2 000 ₽, без регистрации','Скидка 10% на первый заказ от 2 000 ₽. Без регистрации — отметьте галочку в корзине.',''],
+ ['−10%','Первый заказ','от '+firstMinRub()+', без регистрации','Скидка 10% на первый заказ от '+firstMinRub()+'. Без регистрации — отметьте галочку в корзине.',''],
  ['−10%','Именинникам','3 дня до и после праздника','Скидка 10% за 3 дня до и 3 дня после дня рождения, при заказе от 2 000 ₽. Покажите документ курьеру.',PROP],
  ['−10%','Самовывоз','ул. Белобородова, Мытищи','Заберите заказ сами с ул. Белобородова — минус 10% от суммы.',PROP],
  ['1 990 ₽','Сет недели','«Ужин на двоих»','На этой неделе «Ужин на двоих» за 1 990 ₽ вместо 2 290 ₽. Каждую неделю — новый сет.',PROP],
@@ -288,7 +295,7 @@ function giftLines(){var g=giftState(giftSub());return g.got}
 function sums(){var sub=cart.reduce(function(a,c){return a+c.price*c.q},0);var first=$('[name=first]').checked&&sub>=CONFIG.FIRST_MIN;
  var code=codeOk&&sub>=CODE.min;
  var off=0,why='';if(mode==='pickup'){off=CONFIG.PICKUP_OFF;why='Самовывоз −10%'}
- if(first&&CONFIG.FIRST_OFF>off){off=CONFIG.FIRST_OFF;why='Скидка −10% на первый заказ (сумма блюд от 2 000 ₽)'}
+ if(first&&CONFIG.FIRST_OFF>off){off=CONFIG.FIRST_OFF;why='Скидка −10% на первый заказ (сумма блюд от '+firstMinRub()+')'}
  if(code&&CODE.off>off){off=CODE.off;why='Промокод '+CODE.name+' −5%'}
  var disc=Math.round(sub*off),pay=sub-disc,z=zone(),del=0,delLabel='',hint='',need=0,ask=false;
  if(mode==='delivery'&&sub>0){
@@ -393,7 +400,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(!$('#pop
 $('#cartBtn').addEventListener('click',openCart);$('#barBtn').addEventListener('click',openCart);
 
 /* ===== Отправка заказа ===== */
-function orderText(){var f=$('#orderForm'),s=sums(),L=['Заказ с сайта «Чемпион мира по шашлыкам»',''];
+function orderText(orderNo){var f=$('#orderForm'),s=sums(),L=[(orderNo?('Заказ №'+orderNo+' с сайта «Чемпион мира по шашлыкам»'):'Заказ с сайта «Чемпион мира по шашлыкам»'),''];
  cart.forEach(function(c){L.push('• '+c.name+' ('+c.sub+') × '+c.q+' = '+rub(c.price*c.q))});
  var gl=giftLines();gl.forEach(function(g){L.push('Подарок к заказу: '+g.title+' (по меню '+rub(giftVal(g))+', в подарок)')});
  L.push('');if(s.disc)L.push(s.why+': −'+rub(s.disc));
@@ -603,6 +610,53 @@ $('#pop').addEventListener('click',function(e){var t=e.target,it=ITEMS[POP.id],b
 });
 $('#pop').addEventListener('change',function(e){var sel=e.target.closest('[data-pw]');if(sel){POP.kg=+sel.value;popSync()}});
 route();
+
+
+/* ===== Оформление заказа через бота (включается, только если задан CONFIG.ORDER_API) ===== */
+(function(){
+  var API=CONFIG.ORDER_API,f=$('#orderForm');if(!API||!f)return;
+  var hp=document.createElement('input');hp.type='text';hp.name='website';hp.tabIndex=-1;hp.autocomplete='off';hp.setAttribute('aria-hidden','true');
+  hp.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;opacity:0';f.appendChild(hp);
+  var wa=f.querySelector('[data-via=wa]');if(!wa)return;
+  var btn=document.createElement('button');btn.type='submit';btn.id='sendOrder';btn.className='btn btn-red w100';btn.textContent='Оформить заказ';
+  wa.parentNode.insertBefore(btn,wa);
+  var alt=document.createElement('p');alt.className='fine';alt.textContent='Или отправьте заказ сами:';alt.style.margin='10px 0 6px';wa.parentNode.insertBefore(alt,wa);
+  var busy=false,cid='',lastNo='';
+  function uid(){try{return crypto.randomUUID()}catch(e){return 'c'+Date.now()+Math.random().toString(36).slice(2,10)}}
+  function payload(){var s=sums(),g=function(n){return f[n]?f[n].value:''};
+    var d={client_id:cid,website:hp.value,mode:mode,zone:s.z.name,why:s.why,disc:s.disc,del:s.del,total:s.total,ask:!!s.ask,
+      pay:(f.pay&&f.pay.value)||'cash',name:g('name'),phone:g('phone'),addr:mode==='delivery'?g('addr'):'',time:g('time'),comment:g('comment'),
+      items:cart.map(function(c){return {name:c.name,sub:c.sub||'',q:c.q,price:c.price}})};
+    if(lastNo)d.order=lastNo;return d}
+  function soc(){return '<p class="th-sub">Хотите −5% на следующий заказ? Подпишитесь на нас и введите промокод <b>'+CODE.name+'</b>. '+PROP+'</p><div class="soc-links">'+SOC.map(function(s){return '<a href="'+s[2]+'" class="soc" target="_blank" rel="noopener">'+s[1]+'</a>'}).join('')+'</div>'}
+  function ok(d){var b=$('#thanks');
+    b.innerHTML='<b>Заказ №'+d.order+' принят</b><p>Администратор перезвонит для подтверждения.</p>'+
+      (d.bot?'<p><a href="https://t.me/'+d.bot+'?start=o_'+d.ref+'" target="_blank" rel="noopener">Получать статус заказа в Telegram</a></p>':'')+soc();
+    b.hidden=false;cart=[];save();render();cid='';lastNo='';$('#cart').scrollTop=0}
+  function fallback(no){var t=orderText(no);
+    var b=$('#thanks');
+    b.innerHTML='<b>Не получилось отправить заказ напрямую</b><p>Отправьте его в WhatsApp или Telegram — текст заказа уже готов.</p>'+
+      '<p><a class="btn btn-wa w100" href="'+waUrl(t)+'" target="_blank" rel="noopener">Отправить в WhatsApp</a></p>'+
+      '<p><a class="btn btn-tg w100" href="'+tgUrl(t)+'" target="_blank" rel="noopener" id="fbTg">Отправить в Telegram</a></p>';
+    b.hidden=false;$('#cart').scrollTop=0;
+    var fb=$('#fbTg');if(fb)fb.addEventListener('click',function(){try{navigator.clipboard.writeText(t)}catch(e){}toast('Текст заказа скопирован — вставьте его в чат')});
+    try{window.open(waUrl(t),'_blank','noopener')}catch(e){}}
+  function send(){
+    if(busy||!valid())return;busy=true;btn.disabled=true;btn.textContent='Отправляем…';if(!cid)cid=uid();
+    var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},25000),no='';
+    fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload()),signal:ac?ac.signal:undefined})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(d){return {st:r.status,d:d}})})
+      .then(function(x){no=(x.d&&x.d.order)||lastNo||'';if(no)lastNo=no;if(x.st===200&&x.d.ok&&x.d.delivered)ok(x.d);else fallback(no)})
+      .catch(function(){fallback(no)})
+      .then(function(){clearTimeout(tm);busy=false;btn.disabled=false;btn.textContent='Оформить заказ'});
+  }
+  /* Enter в форме и кнопка «Оформить заказ» не должны уходить в WhatsApp-обработчик: перехватываем в фазе захвата */
+  document.addEventListener('submit',function(e){
+    if(e.target!==f)return;var sb=e.submitter;
+    if(!sb||sb.id==='sendOrder'){e.preventDefault();e.stopImmediatePropagation();send()}
+  },true);
+  var fine=f.querySelector('#payBox .fine');if(fine&&!/онлайн/i.test(fine.textContent))fine.textContent='Заказ уходит администратору в Telegram, оплата — при получении. Если не получится, откроем WhatsApp.';
+})();
 
 render();
 })();
